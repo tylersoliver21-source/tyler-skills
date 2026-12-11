@@ -1,6 +1,6 @@
 ---
 name: skill-library
-description: Save, publish, or add a skill Tyler has been developing or iterating on (in any repo) to Tyler's personal skill library so it persists on GitHub and is available everywhere, including cloud sessions. Trigger on phrases like "save that skill", "save this as a skill", "add this to my skills", "keep this for later", "make this reusable" — even said while working in a business or client repo, not just personal-workspace. Also use this to explain where Tyler's skills live or how the shared-skills plugin works, since he's asked about this before.
+description: Save, publish, or add a skill Tyler has been developing or iterating on (in any repo) to Tyler's personal skill library so it persists on GitHub and is available everywhere, including cloud sessions. Trigger on phrases like "save that skill", "save this as a skill", "add this to my skills", "keep this for later", "make this reusable" — even said while working in a business or client repo, not just personal-workspace. Also use this to explain where Tyler's skills live or how the shared-skills plugin works, since Tyler has asked about this before.
 ---
 
 # Saving a skill to Tyler's skill library
