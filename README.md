@@ -8,13 +8,13 @@ Skills live in `skills/<name>/SKILL.md`. Skills scoped to one domain of
 one repo (like `3d-prints`) stay in that repo's own `.claude/skills/`.
 
 ## How sessions get it
-- **Mac:** `~/.claude/settings.json` lists this repo under
-  `extraKnownMarketplaces` and turns on `tyler-skills@tyler-skills` in
-  `enabledPlugins`.
-- **Each repo that cloud sessions open:** the same two entries in that
-  repo's `.claude/settings.json`.
+The plugin is added to Tyler's claude.ai account (Plugins → Add
+marketplace → this repo, auto-sync on). Every session signed in to that
+account loads it: the desktop app on the Mac and cloud sessions (web and
+phone). Repo `.claude/settings.json` entries are not used; cloud sessions
+ignore them.
 
 ## Changing a skill
-Edit it here, commit and push. Sessions load the updated plugin after the
-marketplace refreshes: run `/plugin` and update `tyler-skills`, or start a new session.
+Edit it here, commit and push. claude.ai syncs the change; new sessions
+get it. This repo is public: no secrets or business data.
 See `skills/skill-library/SKILL.md`.

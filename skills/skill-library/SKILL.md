@@ -48,42 +48,29 @@ git push
 Bump `version` in `.claude-plugin/plugin.json` (e.g. 1.0.0 → 1.1.0) so
 sessions notice the update.
 
-## Step 3 — refresh the plugin
+## Step 3 — it syncs on its own
 
-Installed plugins are a cached copy, not a live link, so a pushed change
-reaches local sessions only after the marketplace refreshes: in Claude
-Code run `/plugin` and update the `tyler-skills` marketplace, or start a
-new session. Cloud sessions install fresh each time, so they get the
-pushed version.
+The plugin is added to Tyler's claude.ai account (Plugins → marketplace
+`tylersoliver21-source/tyler-skills`, auto-sync on), and that account
+copy is what every session loads: the desktop app on the Mac, and cloud
+sessions on the web and phone. After a push, claude.ai picks up the
+change by itself; a session already running keeps the version it started
+with, so start a new one to use the update.
 
-## Step 4 — make sure the repo is wired up
+Don't list the plugin in a repo's `.claude/settings.json` or in
+`~/.claude/settings.json`: cloud sessions ignore repo-declared plugins
+(tested 2026-12-11), and on the Mac it would load the skills twice.
 
-A repo that cloud sessions open needs the plugin turned on in its own
-`.claude/settings.json` (the Mac already has it in `~/.claude/settings.json`):
+## Step 4 — confirm back to Tyler
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "tyler-skills": {
-      "source": { "source": "git", "url": "https://github.com/tylersoliver21-source/tyler-skills.git" }
-    }
-  },
-  "enabledPlugins": { "tyler-skills@tyler-skills": true }
-}
-```
-
-Merge these keys into an existing file rather than overwriting it.
-
-## Step 5 — confirm back to Tyler
-
-State the skill's path in the repo, that it's pushed, and whether anything
-needs refreshing.
+State the skill's path in the repo and that it's pushed.
 
 ## Why a plugin rather than symlinks
 
 Skills used to be symlinked from `personal-workspace` into
 `~/.claude/skills/`. That only works on the Mac: cloud sessions start from
-a fresh clone of one repo and never see `~/.claude`. A plugin repo that
-each repo's settings point to gives every session, local or cloud, the
-same single copy, and it keeps cloud sessions from cloning the rest of
-`personal-workspace`.
+a fresh clone of one repo and never see `~/.claude`. A plugin synced from
+the claude.ai account gives every session, local or cloud, the same single
+copy, and it keeps cloud sessions from seeing the rest of
+`personal-workspace`. The repo is public because claude.ai and cloud
+sessions need to read it; keep secrets and business data out of it.
