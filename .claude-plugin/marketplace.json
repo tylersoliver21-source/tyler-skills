@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tyler-skills",
+  "description": "Tyler's shared Claude Code skills, used across his repos and in cloud sessions",
+  "owner": { "name": "Tyler Oliver" },
+  "plugins": [
+    {
+      "name": "tyler-skills",
+      "description": "Repo setup, moving folders into repos, PR/merge workflow, Microsoft 365/Entra admin, and the skill library procedure",
+      "source": "./"
+    }
+  ]
+}

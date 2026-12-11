@@ -1,0 +1,78 @@
+---
+name: pr-merge-workflow
+description: Tyler's standing way to get finished work into a repo's main branch without visiting GitHub — branch, commit, open a pull request, and merge it from the chat with `gh`, merging small changes on Claude's own and asking Tyler before big ones. Use whenever work in any of Tyler's repos is ready to commit/PR/merge, or Tyler asks to "merge it", "ship it", "create a PR", or whether Claude can merge automatically.
+---
+
+# PR and merge workflow
+
+Tyler doesn't want to go to GitHub to merge. Claude handles the whole path
+from the chat: branch → commit → push → pull request → merge → clean up.
+
+**In a cloud session** (web or phone, no Mac): if `gh` isn't available or
+signed in, push the branch and open the PR with the session's own GitHub
+tools. Merge only small changes as below; with nobody to ask, leave big
+ones open for Tyler and say so in the final message.
+
+## 1. Commit on a branch
+
+- Never commit straight to `main`. If on `main`, create a branch first
+  (`<domain>/<short-topic>` in multi-domain repos).
+- Stage only the files this work touched. If the working tree has other
+  people's or other sessions' uncommitted changes, leave them alone and
+  say so.
+- Before committing, check the repo's own rules (its `CLAUDE.md`) for what
+  must never be committed (real business data, secrets, contacts) and
+  scan the diff for it. Scrub or leave out anything that breaks them,
+  keeping an unscrubbed copy wherever that repo's rules say real data lives.
+
+## 2. Push and open the pull request
+
+- `git push -u origin <branch>`, then `gh pr create --base main` (ready
+  for review, not draft, unless asked).
+- Body: what changed, why, and anything a reviewer should know
+  (especially anything scrubbed or deliberately left out).
+
+## 3. Decide: small or big
+
+**Small — merge on your own**, then tell Tyler in one line:
+- wording, docs, CLAUDE.md maps, decisions-log lines, skill text
+- typo fixes or narrow bug fixes in existing code
+- roughly under 50 changed lines, nothing deleted
+
+**Big — ask Tyler first** (one short question, the PR link, what's in it):
+- new scripts, features or skills with behavior
+- anything touching what data may be committed (scrubbing, `.gitignore`)
+- safeguards, secrets, config, permissions, settings
+- deletions
+- anything that changes what sends email, messages, or writes files
+- anything you're unsure about — when in doubt, it's big
+
+Approval Tyler gave in the chat for this specific PR counts ("go ahead",
+"merge it").
+
+## 4. Merge
+
+```bash
+gh pr merge <n> --squash --delete-branch
+```
+
+This merges on GitHub, deletes the remote and local branch, switches to
+`main` and fast-forwards it. Confirm with `git log --oneline -1` and
+`git status`.
+
+**If the merge command is blocked** (Claude Code's permission check or
+auto-mode classifier refuses it): don't work around it and don't edit
+your own permission settings. Tell Tyler, and give Tyler the exact one-line
+command above to run in the terminal. Mention that adding
+`"Bash(gh pr merge:*)"` to `permissions.allow` in the repo's
+`.claude/settings.local.json` lets Claude merge from chat next time — Tyler's
+choice to make.
+
+## Never
+
+- Turn on GitHub auto-merge: there are usually no CI checks to wait on,
+  so it adds nothing.
+- Add branch protection that requires an approving review: GitHub won't
+  let Tyler approve PRs Tyler opened, so it would block every merge. "Require a pull
+  request" without required approvals is fine.
+- Force-push to `main` or merge a PR someone else opened without asking.
