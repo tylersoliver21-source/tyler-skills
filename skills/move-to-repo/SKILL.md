@@ -8,6 +8,23 @@ description: Move an ad hoc local project folder (sitting on Desktop, Downloads,
 A session noticing it's working in a plain folder (not a git repo) is the
 usual trigger — don't wait to be asked exactly this way.
 
+**First, confirm "this" actually means a folder.** "Move this to the
+`<repo>` repo" can mean two different things: moving a folder's
+*contents* in (the rest of this doc), or just pointing the *current
+session* at a different repo with nothing to copy — e.g. the user says
+"move this chat" / "move this to X", or describes the mismatch directly
+("this chat is still showing up under `<old>`, I want it under `<new>`"),
+with no folder named or discussed anywhere earlier in the conversation.
+If there's no folder in play —
+no path mentioned, nothing just created, opened, or worked on — don't
+default to hunting the filesystem for candidates and asking "which
+folder?". Ask the more basic question first: a folder to move, or just
+this session redirected there? For the redirect case, skip everything
+below — no git, no rsync, just move the session's own working directory
+to the destination repo (the `change_directory` tool, or a plain `cd`
+if there's no such tool available) and stop. See the closing section
+for why that's a genuinely different job from the rest of this file.
+
 ## Step 1 — pick the destination, don't assume personal-workspace
 
 - **Tyler's own project, no business/client tie** (like `3d-prints`) →
@@ -163,7 +180,10 @@ a clean git push doesn't verify a SharePoint copy, and vice versa.
 Forking a session into a different working tree is a session-continuity
 trick — useful for picking a conversation back up pointed at a different
 directory, but it doesn't do the actual move, and it's not something to
-repeat per-folder. The move itself is this procedure: decide the
-destination, check for secrets/data, shape it to match, `rsync` it in,
-commit, push, clean up. Any session, forked or not, can run it as long
-as it ends up with a shell in the right local clone.
+repeat per-folder. In this harness that's the `change_directory` tool
+(from the directory-access MCP, when available); outside it, a plain
+`cd` into the destination repo does the same job. The move itself is
+this procedure: decide the destination, check for secrets/data, shape
+it to match, `rsync` it in, commit, push, clean up. Any session, forked
+or not, can run it as long as it ends up with a shell in the right
+local clone.

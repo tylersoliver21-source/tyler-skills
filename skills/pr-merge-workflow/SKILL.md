@@ -68,6 +68,25 @@ command above to run in the terminal. Mention that adding
 `.claude/settings.local.json` lets Claude merge from chat next time — Tyler's
 choice to make.
 
+## Practical notes (Mac)
+
+- **When the checkout has someone else's work** (another branch checked
+  out, uncommitted edits, untracked files), don't stash or switch it.
+  Make a separate worktree from `main` for your branch:
+  `git worktree add -b <branch> ~/code/<repo>-<topic> main`. Remove it
+  with `git worktree remove` and `git branch -D <branch>` after merging.
+- **Merge from outside the checkout** with
+  `gh pr merge <n> --repo <owner>/<repo> --squash --delete-branch`, so
+  `gh` doesn't try to switch the local checkout. Then fast-forward local
+  `main` (`git fetch origin main` and `git merge --ff-only origin/main`,
+  or `git branch -f main origin/main` if `main` isn't checked out).
+- **If `git fetch`/`push` hangs** with no output, the macOS keychain is
+  waiting on a sign-in prompt nobody can see. Use the `gh` login just for
+  that command:
+  `GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push ...`.
+  Tyler can fix it for good with `gh auth setup-git`; that changes Tyler's
+  git config, so suggest it rather than running it.
+
 ## Never
 
 - Turn on GitHub auto-merge: there are usually no CI checks to wait on,

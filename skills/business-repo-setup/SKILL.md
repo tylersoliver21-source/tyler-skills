@@ -46,6 +46,11 @@ business instead of Tyler's personal projects:
   .claude/skills/<name>/  # skills scoped to this business's own work
 ```
 
+Shared, reusable skills don't get copied in: they come from the
+`tyler-skills` plugin on Tyler's claude.ai account, which every session
+loads. Don't add plugin entries to the repo's `.claude/settings.json`
+either; cloud sessions ignore them.
+
 Each `<project-area>/` is self-contained with its own `CLAUDE.md` so the
 root file doesn't bloat with area-specific detail (it loads every
 session).
@@ -82,7 +87,16 @@ Same pattern as personal-workspace: `.gitignore` the real
 data-file extensions to exclude (`*.csv`, `*.db`, `*.xlsx`, etc. —
 whatever applies to that area).
 
-## Step 5 — decisions log and map
+## Step 5 — make it ready for cloud sessions
+
+If Tyler will run work on this repo from a phone or with the Mac off,
+follow the `cloud-sessions` skill: scope and draft-only rules in the root
+`CLAUDE.md`, a cloud section listing what's Mac-only, and the cloud
+environment's setup script and secrets. Cloud sessions don't see Tyler's
+global `~/.claude/CLAUDE.md`, so anything that must hold there goes in
+the repo.
+
+## Step 6 — decisions log and map
 
 One dated line in `docs/decisions.md` for each thing added (what, and
 why — e.g. "held off adding X pending confirmation its flagged security
@@ -92,13 +106,11 @@ table to list the new project area.
 ## If this business also needs a SharePoint structure
 
 That's the companion half of the same job — groups, sites, document
-library permissions. See the `m365-entra-admin` skill (same repo,
-`.claude/skills/m365-entra-admin/`) rather than trying to improvise it
-here.
+library permissions. See the `m365-entra-admin` skill (same plugin) rather than trying to
+improvise it here.
 
 ## Local clone location
 
 Clone it to `~/code/<repo-name>` (lowercase, hyphenated, matching the
-GitHub repo name) — not under Desktop or any cloud-synced folder. See
-`skill-library`'s intro for why (OneDrive/iCloud sync and git don't mix
-well).
+GitHub repo name) — not under Desktop or any cloud-synced folder: OneDrive/iCloud sync and
+git fight over the same files.

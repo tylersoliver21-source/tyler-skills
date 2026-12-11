@@ -1,7 +1,9 @@
 {
   "name": "tyler-skills",
   "description": "Tyler's shared Claude Code skills, used across his repos and in cloud sessions",
-  "version": "1.0.1",
-  "author": { "name": "Tyler Oliver" },
+  "version": "1.1.0",
+  "author": {
+    "name": "Tyler Oliver"
+  },
   "repository": "https://github.com/tylersoliver21-source/tyler-skills"
 }

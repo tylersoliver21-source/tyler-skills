@@ -11,6 +11,19 @@ Browser-based admin work (SharePoint admin center, Entra admin center) is slow, 
 
 Reach for PnP PowerShell by default for this category of work. Fall back to the browser only for the one-time interactive steps below that genuinely require the user's own hands (sign-in, consent), for something PnP has no cmdlet for, or when PnP genuinely can't connect to this tenant at all (e.g. a Conditional Access policy blocks the PnP/Azure PowerShell app — shows as `AADSTS50105`). That last case is common at larger orgs where the user doesn't control tenant policy themselves — **don't try to work around a Conditional Access block**; tell the user and let them decide. When it does come to that, read `references/browser-fallback.md` before clicking anything — classic SharePoint pages still throw native JS confirm dialogs that freeze browser automation, and that file has the REST-API workaround plus the subsite-creation trick for when tenant-wide site creation is also unavailable.
 
+## In a cloud session (web/phone, no Mac)
+
+PnP PowerShell's `-Interactive` sign-in opens a browser on the machine
+running it, and its token cache lives on the Mac, so this skill's PnP
+steps don't work in a cloud session. What does work there is the
+Microsoft 365 connector from Tyler's claude.ai account: SharePoint and
+OneDrive search, read, upload, update, copy, move, rename, create folder
+and delete (recycle bin), plus Outlook and Teams. Use it for file work;
+leave groups, site creation, permissions and sharing settings for a
+session on the Mac and say so. An unattended alternative (an Entra app
+with a certificate, stored as a cloud-environment secret) needs a tenant
+admin's consent: that's Tyler's or IT's call, never set it up yourself.
+
 ## One-time setup (per machine)
 
 Check first — skip anything already present:
