@@ -29,8 +29,13 @@ It does **not** have:
 - plugins declared in the repo's `.claude/settings.json`
   (`extraKnownMarketplaces`/`enabledPlugins` are ignored: the cloud
   runtime sets `SKIP_PLUGIN_MARKETPLACE` and blanks the plugin list);
-- GitHub access to any repo other than its own, so a second private repo
-  can't be cloned.
+- GitHub access to other repos until it attaches them with the
+  `add_repo` tool (Tyler may be asked to approve);
+- any sign-in as Tyler: it can't run `pa app push`, PnP, or anything else
+  that opens a browser. Deploy from GitHub Actions instead
+  (`power-apps-code-app-deploy`);
+- permission to delete branches, or to read or change repo/environment
+  secrets and settings (the GitHub proxy refuses them).
 
 ## Where should this run?
 
@@ -86,6 +91,16 @@ cloud-session reader tool once it reports back. Things worth checking:
 
 A cloud session only reports back on its first turn. For later turns,
 read it again or ask Tyler to open it.
+
+## Commands for Tyler to run on the Mac
+
+When a step has to run on the Mac (a deploy, a sign-in, a setup script):
+- start each command with `cd` into the repo (for example
+  `cd ~/<Repo> && …`): Tyler's Terminal opens in `~`;
+- no Homebrew and no `sudo`: Tyler's work Mac can't install them, so use
+  user-space installs (npm, a Python venv, release tarballs);
+- if a command fails, ask for a screenshot of the end of the output
+  rather than guessing, and give the next command whole, not a fragment.
 
 ## Phone
 
