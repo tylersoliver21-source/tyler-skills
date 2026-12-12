@@ -87,6 +87,28 @@ choice to make.
   Tyler can fix it for good with `gh auth setup-git`; that changes Tyler's
   git config, so suggest it rather than running it.
 
+## Practical notes (cloud session)
+
+- **Only `gh api` works** (no `gh pr`). Before creating a PR, check for
+  one: `gh api "repos/<o>/<r>/pulls?head=<o>:<branch>&state=all"`.
+  Create with `gh api repos/<o>/<r>/pulls -f title=… -f head=… -f base=main -f body=…`;
+  merge with `gh api -X PUT repos/<o>/<r>/pulls/<n>/merge -f merge_method=squash`.
+  Each merge may need Tyler's approval in the session's permission prompt:
+  do everything else first, so the merge is the last call.
+- **Branches can't be deleted from a cloud session**: the session's GitHub
+  proxy refuses both the refs API and `git push --delete`, whatever Tyler
+  approves in chat. Don't retry. Suggest Settings → General → Pull
+  Requests → **Automatically delete head branches**, which makes GitHub
+  delete each branch on merge.
+- **A PR that shows a conflict right after another merged** often means the
+  other PR swept up this branch's first commits (a branch cut from an
+  unmerged branch). Compare `git log origin/main..<branch>` with the
+  other PR, merge `main` into the branch keeping the branch's later
+  version, and push before merging.
+- **Merged isn't live** for anything deployed somewhere else (a Power Apps
+  code app, a flow). Say what deploys it: an Actions workflow
+  (`power-apps-code-app-deploy`) or a step on the Mac.
+
 ## Never
 
 - Turn on GitHub auto-merge: there are usually no CI checks to wait on,
