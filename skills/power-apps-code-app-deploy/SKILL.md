@@ -1,6 +1,6 @@
 ---
 name: power-apps-code-app-deploy
-description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps, wants a code app to deploy itself, asks to set up or fix that deploy, or a deploy run fails. Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
+description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps or why a code app is blank or black in a Teams tab, wants a code app to deploy itself, asks to set up or fix that deploy, or a deploy run fails. Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
 ---
 
 # Auto-deploying a Power Apps code app from GitHub
@@ -113,4 +113,16 @@ deploys; Tyler does the settings.
 - Put a calendar reminder a week before the secret expires. Rotating:
   new secret in Entra, paste it over the GitHub secret, delete the old one.
 - The Mac deploy still works alongside: `npm install`, `npm run build`,
-  `npx @microsoft/power-apps-cli app push`.
+  `npx @microsoft/power-apps-cli app push`. A hand push from a branch
+  shows the change at once, but the next deploy from `main` replaces it.
+- **Blank or black in a Teams tab** (checked 2026-12-11): it's not the
+  deploy. Code apps send a Content Security Policy whose `frame-ancestors`
+  allows only `'self' https://*.powerapps.com`, and every page above the
+  app must match, so Teams is refused. An environment admin adds
+  `https://teams.microsoft.com` and `https://teams.cloud.microsoft` under
+  Power Platform admin center → the environment → Settings → Product →
+  Privacy + Security → Content security policy → **App (code)** (turn off
+  "Use default frame-ancestors", Add, Save); custom values are added to
+  the default. It's per environment, so a new environment needs it again.
+  Check the live header with `curl -sI` on the app's `index.html` (the
+  `fullscreen-app-host` frame's `src` on the play page).
