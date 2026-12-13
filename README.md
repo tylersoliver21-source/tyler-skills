@@ -15,6 +15,6 @@ phone). Repo `.claude/settings.json` entries are not used; cloud sessions
 ignore them.
 
 ## Changing a skill
-Edit it here, commit and push. claude.ai syncs the change; new sessions
-get it. This repo is public: no secrets or business data.
+Edit it on a branch, open a PR and merge it. claude.ai syncs the change;
+new sessions get it. This repo is public: no secrets or business data.
 See `skills/skill-library/SKILL.md`.

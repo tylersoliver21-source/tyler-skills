@@ -32,28 +32,35 @@ write the description specifically (what it's for, which business/domain
 it applies to if any) so it only triggers on genuinely relevant tasks,
 not every loosely related one.
 
-## Step 2 — commit and push
+## Step 2 — branch, PR and merge
 
-Use the existing local clone, not a throwaway one:
+Changes reach `main` through a pull request, as in any of Tyler's repos
+(`pr-merge-workflow`), never a direct push. Start from the existing
+clone, on a branch of your own:
 
 ```bash
 cd ~/code/tyler-skills
-git pull
-# write/copy the skill files into skills/<name>/
-git add skills/<name>
-git commit -m "Add <name> skill"
-git push
+git fetch origin
+git worktree add -b <topic> ~/code/tyler-skills-<topic> origin/main
+# write/copy the skill files into skills/<name>/ there
 ```
 
-Bump `version` in `.claude-plugin/plugin.json` (e.g. 1.0.0 → 1.1.0) so
-sessions notice the update.
+(If the clone is clean and on `main`, a plain branch in place works too.)
+
+In the same PR, bump `version` in `.claude-plugin/plugin.json` (e.g.
+1.3.0 → 1.4.0) so sessions notice the update. The repo is public: before
+committing, read `git diff --cached` for business names, people,
+internal URLs, IDs or data. Then push the branch, open the PR
+(`gh pr create --repo tylersoliver21-source/tyler-skills`) and merge it
+the `pr-merge-workflow` way: wording fixes on your own, a new skill or
+a change in behavior after Tyler's OK. Remove the worktree after the merge.
 
 ## Step 3 — it syncs on its own
 
 The plugin is added to Tyler's claude.ai account (Plugins → marketplace
 `tylersoliver21-source/tyler-skills`, auto-sync on), and that account
 copy is what every session loads: the desktop app on the Mac, and cloud
-sessions on the web and phone. After a push, claude.ai picks up the
+sessions on the web and phone. After the merge, claude.ai picks up the
 change by itself; a session already running keeps the version it started
 with, so start a new one to use the update.
 
@@ -63,7 +70,7 @@ Don't list the plugin in a repo's `.claude/settings.json` or in
 
 ## Step 4 — confirm back to Tyler
 
-State the skill's path in the repo and that it's pushed.
+State the skill's path in the repo and link the merged PR.
 
 ## Why a plugin rather than symlinks
 
