@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "tyler-skills",
-      "description": "Repo setup, moving folders into repos, PR/merge workflow, Microsoft 365/Entra admin, cloud sessions (Mac off, phone), and the skill library procedure",
+      "description": "Repo setup, moving folders into repos, PR/merge workflow, Microsoft 365/Entra admin, cloud sessions (Mac off, phone), the skill library procedure, and an end-of-task skill review",
       "source": "./"
     }
   ]
