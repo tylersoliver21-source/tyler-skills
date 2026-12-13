@@ -112,6 +112,9 @@ deploys; Tyler does the settings.
   app ID to get around the block.
 - Put a calendar reminder a week before the secret expires. Rotating:
   new secret in Entra, paste it over the GitHub secret, delete the old one.
+- Adding a connector, calling it, or testing locally against real
+  connections before a deploy: `power-apps-code-app-connectors`. A deploy
+  that adds a connector makes the app ask each user once to allow it.
 - The Mac deploy still works alongside: `npm install`, `npm run build`,
   `npx @microsoft/power-apps-cli app push`. A hand push from a branch
   shows the change at once, but the next deploy from `main` replaces it.
