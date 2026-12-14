@@ -41,7 +41,7 @@ It does **not** have:
 
 | | Power Automate cloud flow (+ Office Scripts) | Claude cloud session / `/schedule` | The Mac |
 |---|---|---|---|
-| Use for | Recurring, rule-based work that must happen the same way every time: schedules, a file landing, an email arriving; sending the result | Judgment: building and changing flows, one-off tasks, analysis, drafting, code | Changing the Mac itself (folders, local files), desktop-app automation, PnP admin sign-in |
+| Use for | Recurring, rule-based work that must happen the same way every time: schedules, a file landing, an email arriving; sending the result | Judgment: building and changing flows, one-off tasks, analysis, drafting, code | Changing the Mac itself (folders, local files), desktop-app automation, PnP admin sign-in, anything on the home network (the 3D printer) |
 | Sends on its own? | Yes, once Tyler takes it out of test mode | No: drafts only unless Tyler OKs each message | n/a |
 
 Default to a flow for anything recurring, kept as code in the business
@@ -49,6 +49,15 @@ repo (the way `western-us-brands/monthly-reporting/flows` is), with
 Office Scripts for Excel. Before building on a connector, check it isn't
 premium (licensing) or blocked by the tenant's data policies, and
 remember flows in Tyler's developer environment run under Tyler's account.
+
+**Work that needs the home network** (the 3D printer, other LAN devices)
+can't run in a cloud session, which has no route to it. Don't try to
+attach the Mac to a cloud chat by walking Tyler through Remote Control
+settings from memory: on 2026-12-14 the steps didn't match his desktop app
+and no folder appeared. Tell him to start the session on the Mac (desktop
+app, **Code**, in the repo's folder) and continue it from the phone if he
+wants. Everything a cloud chat produced is in the repo, so give him a
+first message to paste that names the files.
 
 ## Making a repo cloud-ready
 
