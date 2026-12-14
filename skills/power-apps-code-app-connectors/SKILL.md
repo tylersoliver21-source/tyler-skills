@@ -5,7 +5,7 @@ description: Add a standard connector (Office 365 Outlook, Microsoft Teams, Shar
 
 # Connectors in a Power Apps code app
 
-Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12.
+Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK notes 2026-12-14.
 
 ## 0. Should the app call the connector, or an agent?
 
@@ -48,6 +48,23 @@ Don't rely on an agent's own mail or Teams tools for search:
 
 Each connector adds its whole operation list to `dataSourcesInfo`, which
 ships in the bundle (about 60 KB of JSON each for Outlook and Teams).
+
+## 1b. SDK version (`@microsoft/power-apps`, checked 2026-12-14)
+
+- **A site or other dataset chosen at run time needs 1.6 or later.**
+  SharePoint calls take the site as `dataset` (as do SQL and Excel).
+  0.5.x drops a `dataset` passed on the call and uses the one fixed in
+  `power.config.json`; with none fixed, every call returns 404 with
+  `.../datasets//...` in the URL. 1.6 uses the one passed on the call,
+  so one build can read whichever site the person types in. Apps whose
+  connectors take no dataset (Outlook, Teams, Copilot Studio, the app's
+  own Dataverse) work the same on either version.
+- 1.x has no `initialize()` from `@microsoft/power-apps/app`; the runtime
+  starts itself. 0.5.x needs `await initialize()` before the first call,
+  or calls fail with "PowerDataRuntime is not initialized". Upgrading an
+  app from 0.5.x: remove those calls, or the build fails.
+- After a push, an open play page keeps the old build ("You're using an
+  old version of this app"); click Refresh before testing.
 
 ## 2. One data-source list
 
