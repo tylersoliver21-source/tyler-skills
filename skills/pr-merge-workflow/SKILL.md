@@ -100,6 +100,13 @@ choice to make.
   approves in chat. Don't retry. Suggest Settings → General → Pull
   Requests → **Automatically delete head branches**, which makes GitHub
   delete each branch on merge.
+- **A clone that tracks only `main`** (the session's shallow clone) records
+  no remote-tracking ref when you push a branch, so the session's stop
+  hook reports "unpushed commits" for work that is already on GitHub.
+  After the first push of each branch, run
+  `git config --add remote.origin.fetch "+refs/heads/<b>:refs/remotes/origin/<b>"`,
+  `git fetch origin <b>` and `git branch -u origin/<b>`. Check with
+  `git status -sb` before pushing again.
 - **A PR that shows a conflict right after another merged** often means the
   other PR swept up this branch's first commits (a branch cut from an
   unmerged branch). Compare `git log origin/main..<branch>` with the
