@@ -22,7 +22,7 @@ It has:
 - the cloud environment's setup script, environment variables and
   network allowlist.
 
-It does **not** have:
+It does **not** have (unless attached to the Mac, see below):
 - anything on the Mac: `~/.claude/CLAUDE.md`, `~/.claude/skills`, the
   OneDrive-synced folders, `~/.local/bin` tools, `.env` files, keychain,
   PnP PowerShell sign-ins, desktop Excel/AppleScript;
@@ -50,14 +50,38 @@ Office Scripts for Excel. Before building on a connector, check it isn't
 premium (licensing) or blocked by the tenant's data policies, and
 remember flows in Tyler's developer environment run under Tyler's account.
 
-**Work that needs the home network** (the 3D printer, other LAN devices)
-can't run in a cloud session, which has no route to it. Don't try to
-attach the Mac to a cloud chat by walking Tyler through Remote Control
-settings from memory: on 2026-12-14 the steps didn't match his desktop app
-and no folder appeared. Tell him to start the session on the Mac (desktop
-app, **Code**, in the repo's folder) and continue it from the phone if he
-wants. Everything a cloud chat produced is in the repo, so give him a
-first message to paste that names the files.
+**Work that needs the Mac** (the home network and 3D printer, the
+OneDrive-synced folders, desktop Excel) can't run in a plain cloud
+session. Either attach the cloud session to the Mac (next section), or
+start the session on the Mac (desktop app, **Code**, in the repo's
+folder) and continue it from the phone. Everything a cloud chat produced
+is in the repo, so for a new Mac session give Tyler a first message to
+paste that names the files.
+
+## A cloud session that runs commands on the Mac (confirmed 2026-12-14)
+
+A cloud session can run commands in the Mac's folders when:
+1. the Claude desktop app on the Mac has **Settings → Code → Remote
+   Control → "Let cloud sessions run commands here"** turned on, and
+2. Tyler confirms trust on the card the cloud session shows.
+
+The Mac has to be on, awake and running the desktop app. Use these exact
+steps; don't improvise others from memory.
+
+Attached, it reaches what the Mac's shell reaches (the synced folders,
+`~/.local/bin` tools, the home network), but it still has **no browser
+pane**. Anything done through the built-in browser waits for a session
+started on the Mac: sign-ins, the Power Automate portal, Dataverse Web
+API calls from a `crm.dynamics.com` page, creating AI Builder prompts.
+
+**Mac folders fall behind GitHub.** Work merged from cloud sessions and
+side worktrees never updates the Mac's clone. Before working in a Mac
+folder (attached or in a Mac session), run
+`git switch main && git pull --ff-only` there. If git refuses because of
+local changes or untracked files, stop and show Tyler what they are:
+never delete, stash or overwrite them. Once Tyler says so, keep a stray
+local copy as `<folder>.local-backup` (gitignore `*.local-backup/` if it
+sits inside the repo).
 
 ## Making a repo cloud-ready
 
@@ -74,6 +98,8 @@ first message to paste that names the files.
      PR (`pr-merge-workflow`).
    - *Mac-only*: list each script that needs the Mac and its cloud
      alternative, if any.
+   - *Mac sessions start from GitHub*: pull `main` first; stray local
+     files go to `<folder>.local-backup`, never deleted (see above).
 2. **Skills**: shared skills come from the `tyler-skills` plugin on the
    claude.ai account. Don't copy them into the repo and don't add plugin
    settings. Repo-specific skills go in `.claude/skills/<domain>/`.
@@ -114,5 +140,6 @@ When a step has to run on the Mac (a deploy, a sign-in, a setup script):
 ## Phone
 
 Tyler installs the Claude app, signs in with the same account, and opens
-**Code**, with notifications on. Remote Control is separate: it drives a
-session running *on the Mac*, so it needs the Mac awake.
+**Code**, with notifications on. Remote Control needs the Mac awake: it
+either drives a session running *on the Mac*, or lets a cloud session run
+commands there (see "A cloud session that runs commands on the Mac").
