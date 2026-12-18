@@ -75,6 +75,14 @@ choice to make.
   Make a separate worktree from `main` for your branch:
   `git worktree add -b <branch> ~/code/<repo>-<topic> main`. Remove it
   with `git worktree remove` and `git branch -D <branch>` after merging.
+- **Before removing a worktree, copy its ignored settings out.**
+  `git worktree remove` (with or without `--force`) deletes files git
+  ignores, and local settings such as `.env`, `config.json` or
+  `*-settings.json` live only there. List them with
+  `git status --ignored --short` in the worktree, skip build output
+  (`node_modules/`, `dist/`, generated folders), and copy each settings
+  file to the same path in the main checkout unless one is already
+  there. Never commit them.
 - **Merge from outside the checkout** with
   `gh pr merge <n> --repo <owner>/<repo> --squash --delete-branch`, so
   `gh` doesn't try to switch the local checkout. Then fast-forward local
