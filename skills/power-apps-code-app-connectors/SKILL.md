@@ -1,11 +1,11 @@
 ---
 name: power-apps-code-app-connectors
-description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (the React/Vite apps built with the npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; or when the app (or a cloud flow built as code beside it) should run an AI Builder prompt. Not for canvas apps or deploying (see power-apps-code-app-deploy).
+description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (the React/Vite apps built with the npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; or when the app (or a cloud flow built as code beside it) should run an AI Builder prompt. Not for canvas apps or deploying (see power-apps-code-app-deploy).
 ---
 
 # Connectors in a Power Apps code app
 
-Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14.
+Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14; file bodies 2026-12-18.
 
 ## 0. Should the app call the connector, or an agent?
 
@@ -88,6 +88,30 @@ if (!result.success) { /* result.error says why */ }
 
 `result.data` can be the parsed body, a JSON string or a wrapper with a
 `body`: unwrap it defensively.
+
+## 2b. Writing a file: the body is base64 (checked 2026-12-18, SDK 1.6.1)
+
+For a body parameter the connector marks as binary (OneDrive
+`CreateFile`/`UpdateFile` `body`, SharePoint "Create file" and the
+like), the SDK base64-decodes the string you pass before sending it. Pass
+plain text and the call fails with "Failed to execute 'atob'... characters
+outside of the Latin1 range" on any curly quote or dash. Plain ASCII
+fails too, or is written garbled. Encode the text's UTF-8 bytes:
+
+```ts
+function toBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+await call('onedriveforbusiness', 'UpdateFile', { id, body: toBase64(json) });
+```
+
+Reading is the other way round: `GetFileContentByPath` can come back as
+`{ $content: <base64> }`, as raw text or as already-parsed JSON. Handle all
+three.
 
 ## 3. Microsoft Graph through "Send an HTTP request"
 
