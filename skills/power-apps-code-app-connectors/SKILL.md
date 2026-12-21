@@ -1,6 +1,6 @@
 ---
 name: power-apps-code-app-connectors
-description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (the React/Vite apps built with the npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; or when such a flow must be associated with an app for licensing. Not for canvas apps or deploying (see power-apps-code-app-deploy).
+description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (the React/Vite apps built with the npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; or when such a flow must be associated with an app for licensing; or when a view is missing Dataverse rows that exist (the 500-row page). Not for canvas apps or deploying (see power-apps-code-app-deploy).
 ---
 
 # Connectors in a Power Apps code app
@@ -152,6 +152,20 @@ alone are unreliable: Teams often shows "Last, First M" where the app has
   host, for example plain Vite in a browser, `executeAsync` never settles.
 - A scan of about 100 chats plus channels takes a minute or two at that
   pace. Let the person keep working while it runs.
+
+- **Dataverse lists stop at 500 rows, silently** (SDK 1.6, 2026-12-21).
+  `getAll()` / `retrieveMultipleRecordsAsync` sends
+  `Prefer: odata.maxpagesize=500` and returns only that first page, with
+  no warning and no next-page token from the generated service. In
+  TaskJoy, 824 agent-log rows sorted first and pushed every finished task
+  out, so the Done view was empty. Pass `maxPageSize` (up to 5000, the
+  Dataverse maximum); app-gen-sdk's `IOperationOptions` type leaves it
+  out, but the options reach the SDK unchanged, so cast:
+  `getAll({ filter, orderBy, maxPageSize: 5000 } as IOperationOptions)`.
+  Load high-volume rows (logs, runs) with their own query and filter them
+  out of the main one. To check counts, run the same filter from a page on
+  the org URL: `fetch('/api/data/v9.2/<entityset>?$filter=...', {headers:
+  {Prefer: 'odata.maxpagesize=5000'}})`.
 
 ## 4b. Run an AI Builder prompt from the app (checked 2026-12-14)
 
