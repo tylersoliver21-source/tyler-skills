@@ -1,6 +1,6 @@
 ---
 name: power-apps-code-app-deploy
-description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps or why a code app is blank or black in a Teams tab, wants a code app to deploy itself, asks to set up or fix that deploy, or a deploy run fails. Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
+description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps or why a code app is blank or black in a Teams tab, wants a code app to deploy itself, is creating a new code app, asks to set up or fix that deploy, or a deploy run fails. Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
 ---
 
 # Auto-deploying a Power Apps code app from GitHub
@@ -31,24 +31,56 @@ service principal on every merge.
 
 ## The workflow
 
-Keep it in the repo as `.github/workflows/<app>-deploy.yml`:
+Set every new code app up to deploy on merge when it's first pushed, not
+after a "why isn't it showing" moment.
 
-- trigger on `push` to `main` with `paths:` limited to the app folder and
-  the workflow file, plus `workflow_dispatch` for on-demand runs;
-- `concurrency` with `cancel-in-progress: false` (never cut a push off
-  halfway);
-- `environment: <app>` so the secrets live in a GitHub environment limited
-  to `main`, not in repo-wide secrets;
-- a first step that checks the three secrets exist and, if not, writes a
-  `::notice` and skips the rest, so the workflow can merge before setup
-  without failing;
-- install with the repo's own lockfile (`bun install --frozen-lockfile` for
-  `bun.lock`), build, then
-  `npx -y @microsoft/power-apps-cli@<pinned version> app push --non-interactive`;
-- pass the `PA_CLI_SP_*` values as `env:` **on the push step only**, so
+With more than one code app in a repo, keep **one shared reusable
+workflow** (`on: workflow_call`, e.g. `.github/workflows/code-app-deploy.yml`)
+and a short caller per app (`.github/workflows/<app>-deploy.yml`, a single
+job with `uses: ./.github/workflows/code-app-deploy.yml`,
+`secrets: inherit` and `with:` inputs). The shared one holds:
+
+- `environment: <env>` **on its own job**: a caller can't pass
+  environment secrets, and a job that names the environment gets them;
+- inputs for the app folder, `npm` or `bun`, whether to run tests, and
+  optional `app-id`, `environment-id`, `display-name` and `solution-id`;
+- checkout, then a check step that `::notice`s and skips the rest when a
+  secret or ID is missing, so a caller can merge before setup;
+- install with the app's own lockfile (`npm ci`, or
+  `bun install --frozen-lockfile`), build, test, then
+  `npx -y @microsoft/power-apps-cli@<pinned version> app push --non-interactive`
+  (plus `--solution-id` when the app's hand push uses one);
+- the `PA_CLI_SP_*` values as `env:` **on the push step only**, so
   package install scripts never see them.
 
-A working example: `western-us-brands/.github/workflows/taskjoy-deploy.yml`.
+Each caller holds the trigger: `push` to `main` with `paths:` for the app
+folder, its own file and the shared file (so a change to the shared
+workflow redeploys, and so tests, every app), `workflow_dispatch`, and
+`concurrency` with `cancel-in-progress: false` (never cut a push off
+halfway).
+
+**`power.config.json` kept out of git** (an app meant to be redeployed in
+other tenants): commit `power.config.example.json` with blank IDs, keep
+the IDs in repo variables (`gh variable set <APP>_APP_ID`, `<APP>_ENVIRONMENT_ID`),
+pass them as caller inputs, and have the shared workflow write the file
+with `jq` before pushing. `pa app list --environment-id <env>` gives app
+IDs.
+
+Working examples: `western-us-brands/.github/workflows/code-app-deploy.yml`
+and its callers.
+
+## One identity per environment
+
+An identity that's already an application user in the environment, with
+its secrets in a GitHub environment, can deploy every code app there. A
+new app then needs only step 3 below (share it as co-owner) and a caller
+workflow: no new app registration, secret or admin request. Find the
+identity's **object ID** (not the client ID) in Dataverse: the
+`azureactivedirectoryobjectid` of its application user in `systemusers`
+(e.g. `pac env fetch --xmlFile` with a FetchXML on `systemuser` where
+`applicationid` is not null). The trade-off: one secret expiry stops every
+app's deploys, and a Required reviewers gate on that GitHub environment
+applies to all of them.
 
 ## One-time setup (Tyler does this; Claude walks through it)
 
@@ -70,9 +102,19 @@ A working example: `western-us-brands/.github/workflows/taskjoy-deploy.yml`.
 4. **GitHub**: Settings → Environments → the environment (it exists
    already if the workflow has run once) → allow only `main` → three
    **environment secrets**, names typed exactly: `<APP>_SP_CLIENT_ID`,
-   `<APP>_SP_CLIENT_SECRET`, `<APP>_SP_TENANT_ID`.
+   `<APP>_SP_CLIENT_SECRET`, `<APP>_SP_TENANT_ID`. Check the branch rule
+   really took: `gh api repos/<owner>/<repo>/environments/<env>` must show
+   a `deployment_branch_policy` (`null` means any branch can use the
+   secrets). Claude can set it from the Mac with a `PUT` on that path
+   (`{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}`)
+   and a `POST .../deployment-branch-policies` with `name=main`. With it
+   on, a branch can't run a deploy, so test a workflow change by merging
+   it (the shared file is in every caller's paths) or with Run workflow on
+   `main`.
 5. **First run**: start it with `workflow_dispatch` and read the push
-   step's log for "App pushed successfully".
+   step's log for "App pushed successfully". An open copy of the app then
+   shows a yellow "You're using an old version" bar: Refresh loads the new
+   build.
 
 Tyler pastes the secret only into GitHub, never into the chat.
 
