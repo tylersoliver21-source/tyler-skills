@@ -43,13 +43,18 @@ job with `uses: ./.github/workflows/code-app-deploy.yml`,
 - `environment: <env>` **on its own job**: a caller can't pass
   environment secrets, and a job that names the environment gets them;
 - inputs for the app folder, `npm` or `bun`, whether to run tests, and
-  optional `app-id`, `environment-id`, `display-name` and `solution-id`;
+  optional `app-id`, `environment-id` and `display-name`;
 - checkout, then a check step that `::notice`s and skips the rest when a
   secret or ID is missing, so a caller can merge before setup;
 - install with the app's own lockfile (`npm ci`, or
   `bun install --frozen-lockfile`), build, test, then
-  `npx -y @microsoft/power-apps-cli@<pinned version> app push --non-interactive`
-  (plus `--solution-id` when the app's hand push uses one);
+  `npx -y @microsoft/power-apps-cli@<pinned version> app push --non-interactive`,
+  **without `--solution-id`**: with it the CLI first looks the
+  environment up, and a service principal gets a 403
+  (`BusinessAppPlatformRequestFailed` on `checkAccess`, CLI 1.5.0). The
+  option only matters on an app's first push, so do that one from the
+  Mac with the solution; later pushes update the app in place and it
+  stays in its solution;
 - the `PA_CLI_SP_*` values as `env:` **on the push step only**, so
   package install scripts never see them.
 
