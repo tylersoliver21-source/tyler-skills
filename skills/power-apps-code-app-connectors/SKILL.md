@@ -1,11 +1,11 @@
 ---
 name: power-apps-code-app-connectors
-description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (React/Vite, npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; or when such a flow must be associated with an app for licensing; or when a view is missing Dataverse rows that exist (the 500-row page); or when an app keeps its data in SharePoint lists (locking them, finding a team's site). Not for canvas apps or deploying (see power-apps-code-app-deploy).
+description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (React/Vite, npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, a file write fails with an atob/Latin1 error, or a new Dataverse row has no ID; when local play (`pa app run`) won't start or load; when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; when such a flow must be associated with an app for licensing; when a view is missing Dataverse rows (the 500-row page); or when an app keeps its data in SharePoint lists (locking them, finding a team's site). Not for canvas apps or deploying (see power-apps-code-app-deploy).
 ---
 
 # Connectors in a Power Apps code app
 
-Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14; file bodies 2026-12-18.
+Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14; file bodies 2026-12-18; new rows and refusals 2026-12-21.
 
 ## 0. Should the app call the connector, or an agent?
 
@@ -213,6 +213,19 @@ owner, for each list:
   the org URL: `fetch('/api/data/v9.2/<entityset>?$filter=...', {headers:
   {Prefer: 'odata.maxpagesize=5000'}})`.
 
+- **A new Dataverse row can come back without its ID** (Dataverse
+  connector `CreateRecord`, 2026-12-21). The call succeeds without
+  returning the row, so nothing looks wrong until a later save has no row to update, or
+  Undo reports success and removes nothing. Pass
+  `prefer: 'return=representation'` and `accept: 'application/json'`, and
+  if the ID is still missing, look the row up by a unique column. Never
+  skip blank IDs quietly in an undo. Check it in the table, not by the
+  app's message.
+- **The first load can time out behind the "Allow" box.** On first open,
+  or after a new connector, the app starts loading while the person is
+  still reading the permission box, and the calls hit their time limit.
+  Retry the first load once after a timeout.
+
 ## 4b. Run an AI Builder prompt from the app (checked 2026-12-14)
 
 The SDK's own Dataverse client (0.5.x) has no Predict call, and the
@@ -251,6 +264,12 @@ await getClient(allDataSources).executeAsync({ connectorOperation: {
   data and refused. Put the answer format at the end of the prompt, just
   before the inputs. Test each prompt change several times per case:
   refusals came and went between identical runs.
+- **A refusal can arrive inside valid JSON**, for example
+  `{"reply":"Sorry, I can't respond to that request"}` (2026-12-21), so
+  "it parsed" doesn't mean "it answered". Check for the fields the prompt
+  must return, ask once more, then show an error or hand it to a person.
+  Never fill missing fields with defaults: an automation then acts on "no
+  answer" as if it were the answer. The same goes for flows.
 
 ## 4c. A cloud flow built as code next to the app
 
