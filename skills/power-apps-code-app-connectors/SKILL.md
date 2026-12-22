@@ -1,6 +1,6 @@
 ---
 name: power-apps-code-app-connectors
-description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (the React/Vite apps built with the npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; or when such a flow must be associated with an app for licensing; or when a view is missing Dataverse rows that exist (the 500-row page). Not for canvas apps or deploying (see power-apps-code-app-deploy).
+description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (React/Vite, npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, or a file write fails with an atob/Latin1 error; when local play (`pa app run`) won't start or load; or when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a cloud flow built as code beside it) should run an AI Builder prompt; or when such a flow must be associated with an app for licensing; or when a view is missing Dataverse rows that exist (the 500-row page); or when an app keeps its data in SharePoint lists (locking them, finding a team's site). Not for canvas apps or deploying (see power-apps-code-app-deploy).
 ---
 
 # Connectors in a Power Apps code app
@@ -140,6 +140,52 @@ To leave the signed-in person out of chat names, compare each member's
 `userId` with the app user's `objectId` (from `getContext()`). Names
 alone are unreliable: Teams often shows "Last, First M" where the app has
 "First Last".
+
+## 3b. SharePoint lists as the app's database (checked 2026-12-21)
+
+**Lists take the site's permissions.** Anyone who can edit the site,
+which includes every member of a team's site, can change the app's rows
+straight in SharePoint. Hiding buttons in the app isn't security. If some
+people should only view, lock the lists when the app sets the site up.
+Changing permissions on a real site needs the owner's OK.
+
+With SharePoint's "Send an HTTP request" (`HttpRequest`), as a site
+owner, for each list:
+
+1. `POST _api/web/lists(guid'<id>')/breakroleinheritance(copyRoleAssignments=true,clearSubscopes=true)`
+2. Read `.../roleassignments?$expand=Member,RoleDefinitionBindings`. Skip
+   Full Control (`RoleTypeKind` 5). For Contribute (3), Design (4), Edit
+   (6), or a custom level (0) that can add or edit items: add Read
+   **first**, then remove that level, so nobody is briefly locked out:
+   `.../roleassignments/addroleassignment(principalid=<p>,roledefid=<r>)`,
+   then `removeroleassignment(...)`. Get role IDs from
+   `_api/web/roledefinitions/getbytype(<kind>)`.
+3. Leave lists that are already locked alone. Redoing step 2 on them
+   demotes the people given edit since. Give a list added later the same
+   editors.
+4. Undo is `.../resetroleinheritance`.
+
+- What the person may do comes from each list's
+  `EffectiveBasePermissions.Low`, not the site's: add items `1<<1`, edit
+  items `1<<2`, manage lists `1<<11`, manage permissions `1<<25`.
+  `HasUniqueRoleAssignments` says whether a list is locked.
+- Check every write that runs by itself (logging, syncing), not only the
+  buttons: for a view-only person it now fails.
+- A flow that writes to the lists needs its connection's account to keep
+  edit.
+
+**Finding a site without hardcoding the tenant:**
+
+- Tenant address: `MyProfile_V2` (Office 365 Users) with
+  `$select=mySite`, then drop `-my` from the host.
+- A team's site: search the tenant root for
+  `contentclass:STS_Site GroupId:<team id>`, several IDs joined with `OR`
+  in one call. Team IDs come from the Teams connector.
+- Search shows only what the person can open, but not what they can
+  change: check each site's permissions. It can also miss new lists, so
+  don't use it to tell whether a site is set up.
+- Checking a site took about 0.1 s from a browser and much longer through
+  the connector. Run several at once and show each answer as it arrives.
 
 ## 4. Limits
 
