@@ -1,6 +1,6 @@
 ---
 name: power-apps-code-app-deploy
-description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps or why a code app is blank or black in a Teams tab, wants a code app to deploy itself, is creating a new code app, asks to set up or fix that deploy, or a deploy run fails. Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
+description: Deploy a Power Apps code app (the React/Vite apps pushed with the npm Power Apps CLI, `pa app push`) automatically from GitHub Actions as a service principal, so merging to main updates the live app with no Mac. Use when Tyler asks why a merged code-app change isn't showing in Power Apps or why a code app is blank or black in a Teams tab, wants a code app to deploy itself, is creating a new code app, asks to set up or fix that deploy, a deploy run fails, or a push to another environment is refused (`CodeAppOperationNotAllowedInEnvironment`). Not for canvas or model-driven apps built in the maker portal, or for solutions moved with `pac solution import`.
 ---
 
 # Auto-deploying a Power Apps code app from GitHub
@@ -24,7 +24,8 @@ service principal on every merge.
   `PA_CLI_SP_CLIENT_SECRET` and `PA_CLI_SP_TENANT_ID`. It never falls back
   to a cached user, so missing values fail loudly.
 - It reads the environment and app IDs from `power.config.json`; pass
-  `--non-interactive`.
+  `--non-interactive`. `pa app list` and `pa app push` take no
+  environment flag (checked 2026-12-22).
 - `pa app share --principal <object-id> --access edit` shares the app with
   a service principal (by its **Enterprise application object ID**, not
   the client ID).
@@ -68,8 +69,8 @@ halfway).
 other tenants): commit `power.config.example.json` with blank IDs, keep
 the IDs in repo variables (`gh variable set <APP>_APP_ID`, `<APP>_ENVIRONMENT_ID`),
 pass them as caller inputs, and have the shared workflow write the file
-with `jq` before pushing. `pa app list --environment-id <env>` gives app
-IDs.
+with `jq` before pushing. `pa app list` gives app IDs (it has no
+`--environment-id` flag; see "Looking at another environment").
 
 Working examples: `western-us-brands/.github/workflows/code-app-deploy.yml`
 and its callers.
@@ -149,8 +150,30 @@ deploys; Tyler does the settings.
 | `AADSTS7000215` | Wrong or expired client secret (or the Secret ID was pasted) |
 | `AADSTS700016` | Wrong client or tenant ID |
 | `PowerAppsNoAccess` | Step 3 missing |
+| `CodeAppOperationNotAllowedInEnvironment` (403) | Code apps are turned off in that environment; only its admin can turn them on |
 | Forbidden on the environment | Step 2 missing |
 | build error | Same as on the Mac; the live app is untouched |
+
+## Looking at another environment
+
+To list or test-push code apps in an environment other than the app's
+own (checked 2026-12-22):
+
+- Make a scratch folder outside the repo with a `power.config.json`
+  holding that `environmentId`, a blank `appId`, `"appType": "CodeApp"`
+  and `"buildPath": "./dist"`, then run `pa app list --non-interactive`
+  there. Run it against a known environment too, so an empty list means
+  something.
+- **Are code apps allowed there?** An empty list doesn't say. A push
+  does: add `dist/index.html`, name the app "... (delete me)", and run
+  `pa app push --non-interactive`. A refusal is a 403
+  `CodeAppOperationNotAllowedInEnvironment` and creates nothing. If it
+  succeeds, delete the app in make.powerapps.com (the CLI has no delete).
+  Ask Tyler before pushing to an environment other people use.
+- The switch is environment Settings → Features → "Enable code apps".
+  Tenant default environments often have it off, and only an
+  environment admin can change it. In a developer environment the
+  owner usually can.
 
 ## Notes
 
