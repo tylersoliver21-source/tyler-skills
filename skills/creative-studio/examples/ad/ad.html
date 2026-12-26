@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><!-- Worked ad example. Northgate is a made-up brand. L is the layout table: one row per height. ?mode=still&concept=gap|back draws the images; no query plays the video. --><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{width:100vw;height:100vh;overflow:hidden;background:#1F2F4A;position:relative;font-family:Inter,sans-serif}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.h{position:absolute;left:72px;right:72px;font-family:"Fraunces",serif;line-height:1.02;letter-spacing:-.01em;color:#1F2F4A;white-space:pre-line}
+.foot{position:absolute;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between}
+.btn{background:#F2B705;color:#14241f;font-weight:700;font-size:38px;padding:26px 38px;border-radius:12px;white-space:nowrap}
+.sub{position:absolute;left:72px;right:72px;color:#F5F5EB;font-weight:600}
+.fine{position:absolute;left:72px;right:72px;color:#F5F5EB;opacity:.8;font-weight:500;font-size:22px}
+#end{position:absolute;inset:0;background:#1F2F4A;color:#F5F5EB;padding:0 72px;display:flex;flex-direction:column;justify-content:center}
+#end .big{font-family:"Fraunces",serif;font-size:106px;line-height:1.02;margin:64px 0 52px}#end .btn{align-self:flex-start;font-size:50px;padding:34px 48px}
+#end .ph{font-size:50px;font-weight:700;margin-top:40px}#end .f2{font-size:25px;opacity:.8;margin-top:56px;font-weight:500;line-height:1.4}
+</style></head><body>
+<svg id="stage"></svg><div class="h" id="h1"></div><div class="h" id="h2"></div><div class="sub" id="sub"></div>
+<div class="foot" id="foot"><div id="logo"></div><div class="btn">Get a Free Inspection</div></div><div class="fine" id="fine"></div><div id="end"></div>
+<script src="../../assets/film.js"></script><script>
+const q=new URLSearchParams(location.search),MODE=q.get("mode")||"video",C=q.get("concept")||"gap",W=innerWidth,H=innerHeight;window.DURATION=12;
+const G="#1F2F4A",CREAM="#F5F5EB",OR="#F2B705",FUR="#8C7B6E",FURD="#6B5C52",PINK="#E8A79C";
+const LOGO=(f,w)=>`<div style="font:700 ${w*.27}px/1 Inter;color:${f};letter-spacing:-.03em;white-space:nowrap">Northgate<div style="font-size:.44em;font-weight:600;letter-spacing:.01em;margin-top:.25em">Pest Control</div></div>`; // on a real job: the inline SVG from the brand's site
+const L=H>=1900?{fs:112,h:285,ground:985,foot:1075,sub:1195,fine:1205,pg:320}:H>=1300?{fs:122,h:78,ground:955,foot:1085,sub:0,fine:1262,pg:345}:{fs:104,h:52,ground:760,foot:862,sub:0,fine:1012,pg:300};
+const g=L.ground,WX=540,HW=46,GAP=46;
+// Mouse outline, squeezed wherever it passes through the wall. u: 0 rump .. 1 nose.
+const prof=[[0,0],[.02,58],[.07,108],[.16,146],[.28,166],[.4,164],[.52,148],[.63,132],[.73,128],[.82,112],[.9,82],[.96,56],[1,40]],lift=[[0,0],[.3,0],[.7,0],[.86,10],[1,24]];
+// Catmull-Rom through the points, so the outline has no flat spots.
+const lerp=(a,u)=>{let i=1;while(i<a.length-1&&u>a[i][0])i++;const P=n=>a[clamp(n,0,a.length-1)],[x1,y1]=P(i-1),[x2,y2]=P(i),h=x2-x1,p=clamp((u-x1)/h),m=(n)=>{const A=P(n-1),B=P(n+1);return (B[1]-A[1])/(B[0]-A[0])};
+ return Math.max(0,(2*p**3-3*p*p+1)*y1+(p**3-2*p*p+p)*h*m(i-1)+(-2*p**3+3*p*p)*y2+(p**3-p*p)*h*m(i))};
+function mouse(nose,o={}){const len=o.len||430,wall=o.wall!==false,k=o.k||1,x=u=>nose-(1-u)*len;
+ const lim=X=>{if(!wall)return 1e4;const d=Math.abs(X-WX)-HW;return d<0?GAP-6:GAP-6+d*1.15+d*d*.006};
+ const sq=(h,X)=>{const l=lim(X);return h*l/Math.pow(Math.pow(h,5)+Math.pow(l,5),1/5)||0};
+ const hh=u=>sq(lerp(prof,u)*k,x(u)),f=u=>hh(u)/(lerp(prof,u)*k||1);
+ const top=[],bot=[];for(let i=0;i<=140;i++){const u=(i/140)**1.6;top.push([x(u),g-hh(u)]);bot.unshift([x(u),g-Math.min(lerp(lift,u)*k*f(u),hh(u))])}
+ const pts=a=>a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+ const step=(o.t||0)*16,foot=(u,ph)=>f(u)<.75?"":`<ellipse cx="${x(u)+Math.sin(step+ph)*(o.walk||0)*16}" cy="${g-7}" rx="25" ry="10" fill="${PINK}"/>`;
+ const ear=(u,r,c1,c2)=>{const s=f(u),y=g-hh(u);return `<g transform="translate(${x(u)} ${y-r*.45*s}) scale(${.55+.45*s} ${Math.max(.12,s*s)})"><circle r="${r}" fill="${c1}"/><circle r="${r*.62}" cx="4" cy="5" fill="${c2}"/></g>`};
+ const nx=x(1),ny=g-36*k*f(1),wag=Math.sin((o.t||0)*30)*2;
+ const tx=x(.03),tw=Math.sin((o.t||0)*5)*18,ty=g-18;
+ const tail=(wall&&tx>WX-HW-10&&tx<WX+HW+200)?`M${tx} ${ty}C${tx-60} ${g-14} ${WX+40} ${g-20} ${WX-30} ${g-20}S${WX-150} ${g-60+tw} ${WX-230} ${g-34}`:`M${tx} ${ty}C${tx-80} ${g-4} ${tx-120} ${g-90+tw} ${tx-215} ${g-46-tw}`;
+ const eu=.855,ex=x(eu),ey=g-hh(eu)*.68,es=Math.max(.35,f(eu)),blink=o.blink?.12:1;
+ return `<path d="${tail}" fill="none" stroke="${PINK}" stroke-width="11" stroke-linecap="round"/>${ear(.7,40,FURD,PINK)}${foot(.2,0)}${foot(.62,2)}<path d="M${pts(top)}L${pts(bot)}Z" fill="${FUR}"/>${foot(.27,3)}${foot(.69,5)}${ear(.735,46,FUR,PINK)}
+ <ellipse cx="${ex}" cy="${ey}" rx="${11*es}" ry="${13*es*blink}" fill="#1b1512"/><circle cx="${ex+4*es}" cy="${ey-5*es}" r="${3.6*es*blink}" fill="#fff"/>
+ <circle cx="${nx-2}" cy="${ny+wag}" r="${11*Math.max(.6,f(1))}" fill="#D9776B"/>${f(.96)>.6?[-30,-8,14].map(d=>`<path d="M${nx-20} ${ny+2}q-22 ${d*.3} -62 ${d+wag}" stroke="#4a3f38" stroke-width="2.5" fill="none"/>`).join(""):""}`}
+const pencil=(tip,y,o=1)=>{const t=GAP-8,L0=560,a=y-t/2,b=y+t/2;return `<g opacity="${o}"><rect x="${tip-L0}" y="${a}" width="34" height="${t}" rx="8" fill="#E58E86"/><rect x="${tip-L0+30}" y="${a}" width="30" height="${t}" fill="#B9BFBB"/><rect x="${tip-L0+60}" y="${a}" width="${L0-122}" height="${t}" fill="#F2B33D"/><rect x="${tip-L0+60}" y="${a+t*.32}" width="${L0-122}" height="${t*.36}" fill="#FBCB62"/><path d="M${tip-62} ${a}L${tip} ${y}L${tip-62} ${b}Z" fill="#EBCFA4"/><path d="M${tip-19} ${y-t*.155}L${tip} ${y}L${tip-19} ${y+t*.155}Z" fill="#2c2c2c"/></g>`};
+const snow=t=>Array.from({length:46},(_,i)=>{const x=(i*197.3)%(WX-HW),sp=60+(i*37)%70,y=((i*311.7+t*sp)%(g+40))-20;return `<circle cx="${(x+Math.sin(t+i)*12).toFixed(1)}" cy="${y.toFixed(1)}" r="${2.5+(i%4)*1.6}" fill="#fff" opacity="${.35+(i%3)*.2}"/>`}).join("");
+function room(t){const sky="#33507A";return `<rect width="${WX}" height="${H}" fill="${sky}"/>${snow(t)}<path d="M0 ${g}V${g-26}Q130 ${g-62} 270 ${g-30}T${WX-HW} ${g-22}V${g}Z" fill="#EDF3F0"/>
+ <rect x="${WX}" width="${W-WX}" height="${g}" fill="${CREAM}"/><rect x="${WX+HW}" y="${g-86}" width="${W}" height="86" fill="#fff"/><path d="M${WX+HW} ${g-86}H${W}M${WX+HW} ${g-70}H${W}" stroke="#D9D9C8" stroke-width="4"/>
+ <rect y="${g}" width="${W}" height="${H}" fill="${G}"/><rect y="${g}" x="${WX+HW}" width="${W}" height="16" fill="#C98A4B"/>
+ <rect x="${WX-HW}" width="${HW*2}" height="${g-GAP}" fill="#C9B79C"/>${Array.from({length:Math.ceil((g-GAP)/72)},(_,i)=>`<path d="M${WX-HW} ${g-GAP-i*72}h${HW}" stroke="#A8967B" stroke-width="5"/>`).join("")}<rect x="${WX}" width="${HW}" height="${g-GAP}" fill="#E4D8C2"/>
+ <rect x="${WX-HW}" y="${g-GAP}" width="${HW*2}" height="${GAP}" fill="#4b3f33"/>`}
+const dim=(p)=>p<=0?"":`<g opacity="${clamp(p*2)}" transform="translate(${WX+HW+26} ${g-GAP/2})"><path d="M0 ${-GAP/2}h34M0 ${GAP/2}h34M17 ${-GAP/2}v${GAP}" stroke="${OR}" stroke-width="7"/><g transform="translate(52 0) scale(${mix(.6,1,ease.back(clamp(p)))})"><rect x="0" y="-38" width="178" height="76" rx="12" fill="${OR}"/><text x="89" y="15" text-anchor="middle" font-family="Inter" font-weight="700" font-size="42" fill="#14241f">1/4 inch</text></g></g>`;
+$("logo").innerHTML=LOGO(CREAM,H>=1300?235:215);css("foot",{top:L.foot+"px"});css("fine",{top:L.fine+"px"});
+const head=(id,txt,o=1,y=0,col)=>{const n=$(id);n.textContent=txt;css(id,{top:L.h+"px",fontSize:L.fs+"px",opacity:o,transform:`translateY(${y}px)`,...(col?{color:col}:{})})};
+// Headlines sit on a solid cream band so they read over both halves of the scene.
+const band=()=>`<rect width="${W}" height="${L.h+L.fs*2.35}" fill="${CREAM}"/>`;
+$("end").innerHTML=`${LOGO(CREAM,380)}<div class="big">If they come back,\nso do we.</div><div class="btn">Get a Free Inspection</div><div class="ph">(555) 010-0199</div><div class="f2">Free re-services when a covered pest returns between scheduled visits. Active plan required.</div>`;$("end").querySelector(".big").style.whiteSpace="pre-line";
+if(H>=1900)css("end",{justifyContent:"flex-start",paddingTop:"300px"});
+function still(){css("end",{display:"none"});css("sub",{display:"none"});css("h2",{display:"none"});
+ if(C==="gap"){head("h1","If a pencil fits,\na mouse fits.");
+  $("stage").innerHTML=room(3)+`<rect x="${WX-HW}" y="${g-L.pg-GAP/2}" width="${HW*2}" height="${GAP}" fill="#4b3f33"/>`+pencil(WX+330,g-L.pg)+mouse(WX+300,{t:1.1})+band();$("fine").textContent="Mice can enter through a hole the width of a pencil. Source: CDC."}
+ else{head("h1","If the mice come back,\nso do we. Free.");css("h1",{fontSize:L.fs*.78+"px"});const mx=655;$("stage").innerHTML=`<rect width="${W}" height="${H}" fill="${CREAM}"/><rect y="${g-86}" width="${W}" height="86" fill="#fff"/><path d="M0 ${g-86}H${W}M0 ${g-70}H${W}" stroke="#D9D9C8" stroke-width="4"/><rect y="${g}" width="${W}" height="${H}" fill="${G}"/><rect y="${g}" width="${W}" height="16" fill="#C98A4B"/>
+  <g><rect x="812" y="${H<1200?g-400:g-470}" width="190" height="${H<1200?400:470}" fill="#33507A"/><rect x="796" y="${H<1200?g-416:g-486}" width="222" height="${H<1200?416:486}" fill="none" stroke="#C98A4B" stroke-width="16"/><g>${Array.from({length:14},(_,i)=>`<circle cx="${830+(i*53)%160}" cy="${g-60-(i*71)%320}" r="${4+i%3*2}" fill="#fff" opacity=".7"/>`).join("")}</g><path d="M804 ${g}V${g-24}Q900 ${g-52} 1010 ${g-22}V${g}Z" fill="#EDF3F0"/></g>
+  ${mouse(mx,{wall:false,t:.5,k:1.05,len:430})}<g transform="translate(${mx+18} ${g-20})"><path d="M22 -58v-22h52v22" fill="none" stroke="#5a3a22" stroke-width="9"/><rect y="-58" width="96" height="78" rx="10" fill="#A65B32"/><path d="M20 -58v78M76 -58v78" stroke="#E9B77A" stroke-width="8"/></g>`;
+  $("fine").textContent="When a covered pest returns between scheduled visits. Active plan required."}}
+function video(t){css("sub",{display:"none"});css("foot",{display:t<9?"flex":"none"});$("fine").textContent=t<7?"Source: CDC":"Free re-services on covered pests. Active plan required.";
+ const pIn=seg(t,1.5,2.6,"io"),pOut=seg(t,3.1,3.8,"in"),tip=mix(-20,WX+270,pIn)+pOut*900;
+ const nose=t<4.1?-20:t<5?mix(-20,WX+40,seg(t,4.1,5)):t<5.5?WX+40+Math.sin((t-5)*25)*5:t<7.1?mix(WX+40,W-22,seg(t,5.5,6.9,"io")):mix(-20,WX-HW-9,seg(t,7.35,8.05,"in"))-(t>8.05?34*Math.sin(Math.PI*clamp((t-8.05)/.35)):0);
+ const shake=t>5.5&&t<6.7?Math.sin(t*70)*2.5:0;
+ $("stage").innerHTML=`<g transform="translate(${shake} 0)">${room(t)}</g>`+(t<3.9?pencil(tip,g-GAP/2):"")+(t>4?mouse(nose,{t,walk:(t<5||t>5.5)&&(t<6.9||(t>7.35&&t<8.05))?1:0,blink:t%2.3<.1||(t>8.05&&t<8.3),wall:t<7.1}):"")+(t>7.1?`<g transform="translate(${WX} ${g-GAP/2}) scale(${ease.back(clamp((t-7.15)/.3))})"><rect x="${-HW-8}" y="${-GAP/2-9}" width="${HW*2+16}" height="${GAP+9}" rx="5" fill="#B9C2BE"/>${[-HW+8,HW-8].map(x=>`<circle cx="${x}" cy="-5" r="6" fill="#74807B"/>`).join("")}</g>`:"")+dim(t<1.5?seg(t,.35,.8,"io"):1-seg(t,1.5,1.8))+band();
+ const line=t<1.5?"See this gap?\nA quarter inch.":t<4?"A pencil fits.":t<7.1?"A pencil fits.\nSo does a mouse.":"We find the gaps.\nWe seal them.";
+ const last=t<1.5?0:t<4?1.5:t<7.1?4:7.1;head("h1",line,1,t<.01?0:mix(24,0,last?seg(t,last,last+.3):1));
+ const e=seg(t,9,9.5,"io");css("end",{display:e>0?"flex":"none",transform:`translateY(${mix(H,0,e)}px)`});const b=$("end").querySelector(".btn");b.style.transform=`scale(${t>9.9?1+.045*Math.max(0,Math.sin((t-9.9)*5)):1})`;b.style.transformOrigin="left center"}
+window.seek=t=>MODE==="still"?still():video(t);
+</script></body></html>
