@@ -7,6 +7,9 @@ loads the same copy: on the Mac, in any repo, and in cloud sessions
 Skills live in `skills/<name>/SKILL.md`. Skills scoped to one domain of
 one repo (like `3d-prints`) stay in that repo's own `.claude/skills/`.
 
+The creative skills (ads, websites, video, logos) are copies of other
+people's open-source work: see [THIRD_PARTY.md](THIRD_PARTY.md).
+
 ## How sessions get it
 The plugin is added to Tyler's claude.ai account (Plugins → Add
 marketplace → this repo, auto-sync on). Every session signed in to that
