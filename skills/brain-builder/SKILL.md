@@ -80,7 +80,20 @@ before asking the next (show the change in a line or two):
    favor what moves one of these."
 4. Terms and abbreviations Claude would get wrong (start from the `?`s).
 
-Then stop interviewing. The brain grows through use, not a long survey.
+Then offer a **deeper round** (roughly 10-15 more questions, still one at
+a time), naming what it would add, and run it if Tyler says yes:
+
+5. What each organization is: markets, service lines, rough size, the
+   systems it runs on.
+6. The rest of the people: finance, marketing, ops and corporate contacts.
+7. What the targets are measured on (names of the measures, not figures).
+8. The calendar rhythm: recurring meetings, reviews, corporate deadlines.
+9. How big recurring processes work (for example acquisitions), without
+   confidential specifics.
+10. Tyler's voice with each audience, so drafts sound like Tyler.
+11. Known sore spots: what's been tried and failed, politics to steer around.
+
+After that, the brain grows through use, not a longer survey.
 
 ## Step 5: connect it
 
