@@ -5,6 +5,7 @@
 //   render.mjs page.html --out ad.png --size 1080x1080 --still 9.5
 //   render.mjs page.html --out sheet.png --size 1920x1080 --sheet 12        evenly spaced frames
 //   render.mjs page.html --out sheet.png --size 1920x1080 --at 9.6,9.8,10   chosen frames, for transitions
+//   render.mjs page.html --out text.png --still 0 --transparent            words and logo only, to lay over footage
 //   render.mjs page.html --check --size 1080x1920 [--still 0]               text off frame, overlapping or outside the 9:16 safe area
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +18,7 @@ const opt = (name, fallback) => { const i = argv.indexOf(`--${name}`); return i 
 const page = argv[0];
 const out = opt("out") && resolve(opt("out"));
 const checking = argv.includes("--check");
-if (!page || page.startsWith("--") || !(out || checking)) { console.error("usage: render.mjs page.html --out file.mp4|png --size WxH [--fps 30] [--audio f] [--still t | --sheet n | --at t,t | --check] [--query k=v]"); process.exit(2); }
+if (!page || page.startsWith("--") || !(out || checking)) { console.error("usage: render.mjs page.html --out file.mp4|png --size WxH [--fps 30] [--audio f] [--still t [--transparent] | --sheet n | --at t,t | --check] [--query k=v]"); process.exit(2); }
 if (!existsSync(page)) { console.error(`No such page: ${page}`); process.exit(2); }
 const [W, H] = opt("size", "1920x1080").split("x").map(Number);
 const fps = Number(opt("fps", 30));
@@ -55,6 +56,12 @@ const textIssues = (t) => {
     }
   }
   const out = new Set();
+  for (const e of document.querySelectorAll("[data-lines]")) {
+    if (opacity(e) < 0.08 || !e.textContent.trim()) continue;
+    const range = document.createRange(); range.selectNodeContents(e);
+    const tops = []; for (const r of range.getClientRects()) if (r.width > 1 && !tops.some((y) => Math.abs(y - r.top) < r.height / 2)) tops.push(r.top);
+    if (tops.length > Number(e.dataset.lines)) out.add(`wraps to ${tops.length} lines, planned ${e.dataset.lines}: "${e.textContent.trim().slice(0, 32)}"`);
+  }
   boxes.forEach((a, i) => {
     if (a.l < -1 || a.r > W + 1 || a.t < -1 || a.b > H + 1) out.add(`off frame: "${a.s}"`);
     else if (H / W > 1.7 && (a.t < 270 * H / 1920 || a.b > 1250 * H / 1920 || a.l < 60 * W / 1080 || a.r > 1020 * W / 1080)) out.add(`outside 9:16 safe area: "${a.s}"`);
@@ -119,6 +126,7 @@ try {
   const ffmpeg = (args) => { const r = spawnSync("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...args], { encoding: "utf8" }); if (r.status !== 0) throw new Error("ffmpeg failed: " + (r.stderr || r.error)); };
 
   const first = await openTab();
+  if (argv.includes("--transparent")) await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }, first);
   const duration = Number(await evaluate(first, "window.DURATION"));
   if (checking) {
     if (!argv.includes("--still") && !(duration > 0)) throw new Error("Page must set window.DURATION in seconds.");
@@ -128,7 +136,7 @@ try {
       const f = found.get(issue) ?? found.set(issue, []).get(issue); f.push(t);
     }
     for (const [issue, at] of found) console.log(`${at[0].toFixed(1)}s${at.length > 1 ? `-${at.at(-1).toFixed(1)}s (${at.length} samples)` : ""}  ${issue}`);
-    console.log(found.size ? `${found.size} text issue(s). Text sliding in or out is fine; anything held on screen is not.` : "Text check passed. It cannot see art covering text: look at the frames too.");
+    console.log(found.size ? `${found.size} text issue(s). Text sliding in or out is fine; anything held on screen is not.` : "Text check passed. It cannot see text over art, or a wrapped line without data-lines: look at the frames too.");
   } else if (argv.includes("--still")) writeFileSync(out, await shot(first, Number(opt("still")), "png"));
   else {
     if (!(duration > 0)) throw new Error("Page must set window.DURATION in seconds.");

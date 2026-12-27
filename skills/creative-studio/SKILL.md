@@ -1,6 +1,6 @@
 ---
 name: creative-studio
-description: Make finished creative work from a one-line request - a video, explainer, animation, Facebook or Instagram ad, social post, poster or graphic. Use first whenever Tyler asks to "make a video about X", "create an ad for X", "make a graphic/reel/flyer", or names a topic and a format with little detail. Researches the facts and the brand, picks the idea, builds, checks and hands over MP4 and PNG files without asking for a brief. Not for websites (use frontend-design, impeccable) or for cutting real footage (use video-use).
+description: Make finished creative work from a one-line request - a video, explainer, animation, Facebook or Instagram ad, social post, poster or graphic. Use first whenever Tyler asks to "make a video about X", "create an ad for X", "make a graphic/reel/flyer", or names a topic and a format with little detail. Also use when Tyler asks what prompts, sequence or tools to use, how to make AI images or video look real, or how to make creative that sells. Researches the facts and the brand, picks the idea, builds, checks and hands over MP4 and PNG files without asking for a brief. For a website, read references/websites.md here first, then build with frontend-design and impeccable. For long talking footage use video-use.
 ---
 
 # Creative studio
@@ -10,6 +10,23 @@ make it, show it. Everything runs on installed Chrome, Node 22+ and ffmpeg,
 with no accounts, downloads or npm packages.
 
 `<S>` below is this skill's folder.
+
+## Read first
+
+`references/playbook.md` holds the questions behind good creative and our
+current answers. **Read it for every ad, and for anything meant to look real.**
+Then read only what the job needs:
+
+| File | Read it for |
+|---|---|
+| `references/prompts.md` | Writing image or video prompts |
+| `references/production.md` | Order of work, realism, real or generated footage, editing |
+| `references/sales.md` | Ads: offers, arguments, pages, testing, what to measure |
+| `references/rules.md` | Any ad: claims, AI people, labels, ownership |
+| `references/websites.md` | Pictures and design direction for a website |
+| `references/paid-test.md` | Paid AI services. **On hold: don't sign up or spend until Tyler approves** |
+
+These files win over `ads`, `ad-creative` and `cro` where they disagree.
 
 ## Don't ask, decide
 
@@ -21,6 +38,8 @@ legal claim). Otherwise use these and state them in one line at the end:
 | Video on a topic | 45-60 s, 1920x1080, narrated, captions, music |
 | Facebook or Instagram ad | Two concepts as images at 1080x1080, 1080x1350, 1080x1920; the stronger one as a 10-15 s video at 1080x1350 and 1080x1920; ad copy |
 | Reel, Short, TikTok | 15-30 s, 1080x1920 |
+| Something realistic, while paid tools are on hold | `plan.md`, prompts ready to run, and one drawn 1080x1350 layout draft. Open with: "This is a layout and idea draft, not the realistic ad" |
+| A plan or strategy only | `plan.md`: buyer, offer, arguments, idea, shot list, prompts, page and follow-up, how to judge it |
 | Poster, flyer, post | One PNG, plus the other common sizes |
 
 "An ad for mice" from a pest control company means mouse *control*. Read the
@@ -40,7 +59,9 @@ request the way the business would.
    links to. **A claim being on the site isn't enough for pesticide safety,
    health or "guaranteed gone" claims**: leave those out ("safe", "non-toxic",
    "less toxic than ..."), and don't let the picture promise more than the words.
-3. **Idea.** Write five one-line ideas and pick the one a stranger could
+3. **Idea.** For an ad, choose the buyer, offer and argument first
+   (`references/sales.md`): 3 to 5 arguments, one picture each, then build the
+   best two. Otherwise write five one-line ideas and pick the one a stranger could
    retell. A good idea is a picture, not a slogan: *a mouse squeezing through
    a pencil-sized gap*; *one scoop hopping through 2,500 years in a single
    shot*. For an ad, use only these parts of the
@@ -124,16 +145,27 @@ service Tyler has a key for (`ELEVENLABS_API_KEY` and similar).
   (a mosquito: thin legs, long needle, slim body; not a wasp).
 - Something moves in the first second of an ad, and the brand is visible
   from the start.
-- Move the camera or carry the hero between scenes instead of cutting.
+- In drawn work, move the camera or carry the hero between scenes instead of
+  cutting. Realistic work is the opposite: still camera, clean cuts.
 - The first second shows the subject. Reveal each thing when it is named.
 - Photos and AI images: only with a licensed source or an image service Tyler
   has set up. Otherwise illustrate, and don't imitate a photo.
+
+## Working with footage or photos
+
+When there are real clips, photos or generated clips, follow
+`references/production.md`. `finish.mjs` cuts and matches them, adds grain and
+lays exact words and logos on top:
+
+```bash
+node <S>/scripts/finish.mjs build edit.json --out final/ad.mp4
+```
 
 ## Checklist
 
 Look for each of these in the rendered frames:
 
-- [ ] No headline wraps by surprise, overlaps the art or leaves the frame
+- [ ] No headline wraps by surprise (put `data-lines="2"` on it and `--check` will tell you), overlaps the art or leaves the frame
 - [ ] Nothing covers the hero's face; objects rest on the ground
 - [ ] The action makes sense as a story, start to finish
 - [ ] On 1080x1920, all text, the logo and the button sit within x=60-1020 and
@@ -141,18 +173,19 @@ Look for each of these in the rendered frames:
 - [ ] `--check` reports nothing that stays on screen
 - [ ] Every claim has a source; conditions are in the small print
 - [ ] Ad copy fits: primary text 125, headline 40, description 30 characters
-- [ ] No line accuses the reader ("You have mice"): Meta rejects personal attributes
+- [ ] No line accuses the reader ("You have mice") or touches health or money
+- [ ] Nothing in `references/rules.md` is broken
 - [ ] `ffprobe` shows the right size and length, with an audio track
 
 ## Deliver
 
 Send the finals with `SendUserFile` (`display: render`). For ads, also write
 `final/ad-copy.md`: copy per concept, a test to run, a source for every claim,
-and what to confirm before spending. Say in one line what you assumed.
+the landing page it needs, and what to confirm before spending. Say in one line what you assumed.
 Making an ad never includes posting it or spending money.
 
 ## Limits
 
 Flat illustration, type and motion graphics are what this does well. It does
 not make photorealistic images, live-action footage or a human-sounding voice;
-those need a paid service. Say so when a request needs one.
+those need real footage or a paid service. Say so when a request needs one.
