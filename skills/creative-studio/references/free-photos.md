@@ -47,13 +47,21 @@ A cloud session can't do this. Write the prompts there and run them on the Mac.
 | Kitchen turned grimy and moldy after we asked for wear and an "ordinary home" | Kept the earlier clean room and edited the ants into it |
 | Edit left a puddle we asked it to remove | A blended patch from the original photo |
 | Adding ants from a second photo | Failed: it kept the sponge and hid ants under it. One photo plus words worked better |
+| Asking an edit to make the ants smaller | Failed twice: it kept the big ones. Clear them in one edit, then add tiny ones in the next |
+| Large ants looked like a different species | Small in the frame, "matte". Check which species the plan covers |
 | Two matching scenes (before, after) | Make one, edit it into the other. Tile, toast and knife marks matched |
 
 **Still weak:** leg counts and heads when zoomed in, and the exact number of
 animals. Keep insects small in the frame. Close-ups of an insect need a real
 photo.
 
-**Not tested:** people, hands, mice, roaches, and tall single images.
+**Leave room for words:** "The top half is a plain off-white tile wall, softly out
+of focus, with nothing on it" worked in all three tries at 1088x1088.
+
+**Slow Mac:** an edit took over 2 minutes when memory was nearly full. Closing
+other apps may help.
+
+**Not tested:** people, hands, mice, roaches.
 
 Meta's labels for AI images still apply: [rules.md](rules.md). Never show a made
 photo as a real job, home or customer.
