@@ -102,3 +102,5 @@ Add one line per test: date, what ran, the result, what we changed here.
 - 2026-12-27: First realistic ad, a two-photo ant ad, made free on the Mac in 12
   tries. Rooms and light looked real at once; insects took prompt fixes. Editing
   a good photo beat starting over. Added `photo.py` and free-photos.md.
+- 2026-12-27: Tyler asked what the source line at the bottom of the ant ad was.
+  Sources now stay in the plan, off the ad.

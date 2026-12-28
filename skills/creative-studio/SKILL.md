@@ -173,7 +173,9 @@ Look for each of these in the rendered frames:
 - [ ] On 1080x1920, all text, the logo and the button sit within x=60-1020 and
       y=270-1250. This rule wins over other skills. Art may run past it
 - [ ] `--check` reports nothing that stays on screen
-- [ ] Every claim has a source; conditions are in the small print
+- [ ] Every claim has a source in `ad-copy.md` or `plan.md`, **not on the ad**
+      (exceptions in `references/rules.md`); offer conditions are in the ad's
+      small print
 - [ ] Ad copy fits: primary text 125, headline 40, description 30 characters
 - [ ] No line accuses the reader ("You have mice") or touches health or money
 - [ ] Nothing in `references/rules.md` is broken
