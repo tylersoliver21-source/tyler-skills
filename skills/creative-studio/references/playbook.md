@@ -16,6 +16,9 @@ until Tyler says so in that conversation. Until then use this playbook to plan,
 write prompts and shot lists, and build the free parts. The ready-to-run test
 is in [paid-test.md](paid-test.md).
 
+**Realistic photos don't need it:** a free model on the Mac makes them. See
+[free-photos.md](free-photos.md).
+
 ## What to read
 
 | Job | Files |
@@ -96,3 +99,8 @@ Add one line per test: date, what ran, the result, what we changed here.
 - 2026-12-26: A fresh agent planned a realistic roach ad from one line. The
   biggest find wasn't creative: the pest people would call about may not be in
   the plan. Added the offer check, and size and species lines in prompts.
+- 2026-12-27: First realistic ad, a two-photo ant ad, made free on the Mac in 12
+  tries. Rooms and light looked real at once; insects took prompt fixes. Editing
+  a good photo beat starting over. Added `photo.py` and free-photos.md.
+- 2026-12-27: Tyler asked what the source line at the bottom of the ant ad was.
+  Sources now stay in the plan, off the ad.

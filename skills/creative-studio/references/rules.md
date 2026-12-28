@@ -13,6 +13,18 @@ advice: have the company's reviewer check anything marked **ask**.
 | A competitor's or creator's ad copied closely | Take the approach, not the work |
 | Removing AI markers from a file | They're how platforms label honestly |
 
+## Sources stay off the ad
+
+Tyler's rule, 2026-12-27. Don't print "Source: ..." on an ad. It adds clutter,
+readers wonder what it means, and naming a university or agency can look like it
+endorses the company. Keep every source in `plan.md` or `ad-copy.md`, ready if
+someone asks for proof.
+
+- **Still goes on the ad:** offer conditions, such as "Active plan required."
+- **Exception:** the ad itself quotes a statistic or names a study, or whoever
+  approves claims asks for it. First try wording that doesn't need the number.
+- History videos and explainers can credit sources at the end.
+
 ## AI people
 
 Avoid them. New York's [synthetic performer law](https://www.nysenate.gov/legislation/laws/GBS/396-B)

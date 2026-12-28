@@ -1,7 +1,8 @@
 # The first paid test (on hold)
 
 **Not approved.** Tyler wanted this planned, not bought (2026-12-26). Start only
-when Tyler says so. Tyler creates the account, enters payment and signs in.
+when Tyler says so. Try [free-photos.md](free-photos.md) first for stills: the
+paid test may only need to cover motion. Tyler creates the account, enters payment and signs in.
 
 ## What it should answer
 
