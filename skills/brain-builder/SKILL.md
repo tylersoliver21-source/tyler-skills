@@ -92,6 +92,12 @@ a time), naming what it would add, and run it if Tyler says yes:
    confidential specifics.
 10. Tyler's voice with each audience, so drafts sound like Tyler.
 11. Known sore spots: what's been tried and failed, politics to steer around.
+    Answers here often carry personal judgments about named people (who's
+    invested, who rubs people the wrong way, who's leaving). Keep only the
+    business-level facts ("leadership at X is in transition", "2026 was a
+    record low year") in a `sensitive.md` marked never to appear in drafts,
+    posts or anything others see. Say what you left out and why, and point
+    plans away from depending on any one person.
 
 After that, the brain grows through use, not a longer survey.
 
