@@ -22,6 +22,7 @@ Then read only what the job needs:
 | `references/prompts.md` | Writing image or video prompts |
 | `references/production.md` | Order of work, realism, real or generated footage, editing |
 | `references/sales.md` | Ads: offers, arguments, pages, testing, what to measure |
+| `references/clicks.md` | **Every ad:** what tests say about color, buttons, words and proof, plus a 10-point score |
 | `references/rules.md` | Any ad: claims, AI people, labels, ownership |
 | `references/websites.md` | Pictures and design direction for a website |
 | `references/free-photos.md` | **Realistic photos, free, on Tyler's Mac.** Setup, steps, what works |
@@ -170,9 +171,11 @@ Look for each of these in the rendered frames:
 - [ ] No headline wraps by surprise (put `data-lines="2"` on it and `--check` will tell you), overlaps the art or leaves the frame
 - [ ] Nothing covers the hero's face; objects rest on the ground
 - [ ] The action makes sense as a story, start to finish
-- [ ] On 1080x1920, all text, the logo and the button sit within x=60-1020 and
+- [ ] On 1080x1920, all text, the logo and the offer line sit within x=60-1020 and
       y=270-1250. This rule wins over other skills. Art may run past it
 - [ ] `--check` reports nothing that stays on screen
+- [ ] Ads: scored 8 or more in `references/clicks.md`. The offer is plain words,
+      with no drawn button
 - [ ] Every claim has a source in `ad-copy.md` or `plan.md`, **not on the ad**
       (exceptions in `references/rules.md`); offer conditions are in the ad's
       small print

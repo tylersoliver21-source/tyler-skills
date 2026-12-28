@@ -24,7 +24,7 @@ is in [paid-test.md](paid-test.md).
 | Job | Files |
 |---|---|
 | Plan or prompts only | This, `sales.md`, `prompts.md`, `rules.md`; the sequence and frame check in `production.md` |
-| Image ad | The same, plus Build in `SKILL.md` |
+| Image ad | The same, plus `clicks.md` and Build in `SKILL.md` |
 | Video ad | The same, plus all of `production.md` |
 | Website | This and `websites.md` |
 
@@ -64,6 +64,7 @@ is in [paid-test.md](paid-test.md).
 | Do clicks predict purchases? | Don't assume so. That study saw no significant change in conversion rate, but its authors call that test limited. Judge ads on booked jobs. [sales.md](sales.md) | B |
 | **Does the offer cover this exact pest?** | Check first. Plans often leave out or charge extra for some species, such as German roaches or termites. An ad that attracts uncovered jobs loses money and trust. [sales.md](sales.md#check-the-offer-and-page-first) | B |
 | What matters most? | Offer, then argument, then the first second, then polish. After the click: matching page and fast reply | C |
+| Do button color, shape and shadow matter? | Barely. Across 6,700 website tests, color averaged 0.0% and buttons -0.2%. Offer, clear words and real proof come first. [clicks.md](clicks.md) | A for websites, C for ads |
 | When is a winner real? | Roughly 25 against 50 leads shows a 2x difference. 80 against 120 shows 1.5x. Fewer is a hint | A (math) |
 | What must we fix before spending? | Tracking from ad to booked job, and who answers a lead within 5 minutes | B |
 
@@ -104,3 +105,6 @@ Add one line per test: date, what ran, the result, what we changed here.
   a good photo beat starting over. Added `photo.py` and free-photos.md.
 - 2026-12-27: Tyler asked what the source line at the bottom of the ant ad was.
   Sources now stay in the plan, off the ad.
+- 2026-12-27: Tyler asked what makes ads clickable. Tests say button color and
+  shape barely matter. Added clicks.md, dropped drawn buttons, made the offer
+  bigger and added a real rating. No results from live ads yet.

@@ -33,6 +33,8 @@ Our own test would be the first good answer, so set up tracking first.
 
 ## Order of importance
 
+Tested details, including buttons and color: [clicks.md](clicks.md).
+
 1. **Offer.** Clear, specific, low-risk: what they get, what it costs or that the
    inspection is free, how soon, what happens if the pest returns.
 2. **Argument.** The reason to act today.
