@@ -1,11 +1,11 @@
 ---
 name: power-apps-code-app-connectors
-description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (React/Vite, npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, a file write fails with an atob/Latin1 error, or a new Dataverse row has no ID; when local play (`pa app run`) won't start or load; when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a flow built as code beside it) should run an AI Builder prompt; when such a flow must be associated with an app for licensing; when a view is missing Dataverse rows (the 500-row page); or when an app stores data in SharePoint lists (locking them, finding a site). Not for canvas apps or deploying (see power-apps-code-app-deploy).
+description: Add a standard connector (Office 365 Outlook, Microsoft Teams, SharePoint and the like) to a Power Apps code app (React/Vite, npm Power Apps CLI), call it from the app's code, and test it locally against real connections before deploying. Use when a code app needs data from mail, Teams or another connector; when `pa app add data-source` leaves generated files the app doesn't use; when a connector call fails, hangs or returns HTTP 429, a file write fails with an atob/Latin1 error, a file download or PDF conversion comes back as "invalid response", the app should make Word, Excel or PowerPoint files, or a new Dataverse row has no ID; when local play (`pa app run`) won't start or load; when a Copilot Studio agent can't reach mail or Teams and the app should fetch the data itself; when the app (or a flow built as code beside it) should run an AI Builder prompt; when such a flow must be associated with an app for licensing; when a view is missing Dataverse rows (the 500-row page); or when an app stores data in SharePoint lists (locking them, finding a site). Not for canvas apps or deploying (see power-apps-code-app-deploy).
 ---
 
 # Connectors in a Power Apps code app
 
-Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14; file bodies 2026-12-18; new rows and refusals 2026-12-21.
+Checked with `@microsoft/power-apps-cli` 1.5.0, 2026-12-12; SDK, AI prompt and flow notes 2026-12-14; file bodies 2026-12-18; new rows and refusals 2026-12-21; binary uploads and downloads, Office files 2026-12-28 (SDK 1.7.0).
 
 ## 0. Should the app call the connector, or an agent?
 
@@ -63,6 +63,18 @@ ships in the bundle (about 60 KB of JSON each for Outlook and Teams).
   starts itself. 0.5.x needs `await initialize()` before the first call,
   or calls fail with "PowerDataRuntime is not initialized". Upgrading an
   app from 0.5.x: remove those calls, or the build fails.
+- **Uploading a file needs 1.x** (checked 2026-12-28). 0.5.x
+  JSON-stringifies every request body, so a binary body arrives as a
+  quoted string. 1.x base64-decodes a `format: binary` body parameter and
+  sends it as `application/octet-stream` (section 2b). Upgrading TaskJoy
+  from 0.5.2 to 1.7.0 also meant a cast in app-gen-sdk's
+  `new AppGenDataClient() as unknown as DataClientWithoutExecute`.
+- 1.7 adds `@microsoft/power-apps/copilot`: `isCopilotEnabled()`,
+  `sendPromptToCopilot(text, {autoSubmit})` opens the Microsoft 365
+  Copilot pane beside the app with the prompt. The answer doesn't come
+  back to the app, it needs a Copilot license, and it isn't documented
+  for code apps on Microsoft Learn (2026-12-28). To make the app *do*
+  the work, build it in the app instead (section 2c).
 - After a push, an open play page keeps the old build ("You're using an
   old version of this app"); click Refresh before testing.
 
@@ -112,6 +124,45 @@ await call('onedriveforbusiness', 'UpdateFile', { id, body: toBase64(json) });
 Reading is the other way round: `GetFileContentByPath` can come back as
 `{ $content: <base64> }`, as raw text or as already-parsed JSON. Handle all
 three.
+
+**An operation that returns a file** (OneDrive `ConvertFile` to PDF,
+file content and the like, checked 2026-12-28, SDK 1.7.0): the SDK picks
+how to read the answer from its content type. `application/octet-stream`
+comes back as a `Uint8Array`; JSON is parsed. Anything else (such as
+`application/pdf`) is turned into a binary string (one character per
+byte) and then, **if the operation has a `responseInfo` for that status
+in `dataSourcesInfo`, JSON-parsed**, which fails as an "invalid response".
+Delete that operation's `responseInfo` in the merged `dataSourcesInfo.ts`
+(note the hand edit in `CLAUDE.md`), then turn the string back into
+bytes: `Uint8Array.from(text, (c) => c.charCodeAt(0) & 0xff)`. Check the
+first bytes (`%PDF`) before saving.
+
+## 2c. Making Word, Excel and PowerPoint files (checked 2026-12-28)
+
+No connector writes an Office document from text, so build the file in
+the browser and upload it with OneDrive `CreateFile` (section 2b; the
+OneDrive for Business connector is standard). In TaskJoy:
+
+- `docx` for Word and `pptxgenjs` for PowerPoint; both run in the
+  browser and work with static imports. Together they added about 186 KB
+  gzipped.
+- Excel: write the SpreadsheetML parts yourself and zip them with
+  `jszip` (about 40 lines). Numbers, `$1,200.50`, `12%` and `=SUM(...)`
+  formulas become real cells; set `fullCalcOnLoad` so formulas compute
+  when opened. Large Excel libraries weren't needed.
+- Have the AI write plain markdown-like text (headings, bullets,
+  `| a | b |` tables) and turn that into the file in code. The model
+  writes it reliably, and it can't produce a broken file.
+- Check output without Office: build a sample with
+  `node --experimental-strip-types` and preview it with
+  `qlmanage -t -s 900 -o <dir> file.docx` on a Mac. Quick Look doesn't
+  calculate formulas, so a formula cell looks blank there.
+- `CreateFile` returns the file's `Id` and `Path` but no web link. A
+  sharing link would share the file; open OneDrive instead. `DeleteFile`
+  with that `Id` is a working Undo (the file goes to the recycle bin), and
+  `ConvertFile(id, 'PDF')` makes a PDF copy (see 2b for reading it).
+- `CreateFile` on a name that exists may replace it: check with
+  `GetFileMetadataByPath` and pick "Name (2)" first.
 
 ## 3. Microsoft Graph through "Send an HTTP request"
 
@@ -225,6 +276,12 @@ owner, for each list:
   or after a new connector, the app starts loading while the person is
   still reading the permission box, and the calls hit their time limit.
   Retry the first load once after a timeout.
+- **A write can land while its answer is lost.** The first OneDrive
+  upload after Allow failed with "The request was not sent or there was
+  no response from the server", status 0, yet the file was saved
+  (2026-12-28). After a failed write, look for what it would have made
+  (here `GetFileMetadataByPath`) before reporting a failure or retrying,
+  or a retry makes a duplicate.
 
 ## 4b. Run an AI Builder prompt from the app (checked 2026-12-14)
 
