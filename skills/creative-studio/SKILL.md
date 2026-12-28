@@ -24,6 +24,7 @@ Then read only what the job needs:
 | `references/sales.md` | Ads: offers, arguments, pages, testing, what to measure |
 | `references/rules.md` | Any ad: claims, AI people, labels, ownership |
 | `references/websites.md` | Pictures and design direction for a website |
+| `references/free-photos.md` | **Realistic photos, free, on Tyler's Mac.** Setup, steps, what works |
 | `references/paid-test.md` | Paid AI services. **On hold: don't sign up or spend until Tyler approves** |
 
 These files win over `ads`, `ad-creative` and `cro` where they disagree.
@@ -38,7 +39,8 @@ legal claim). Otherwise use these and state them in one line at the end:
 | Video on a topic | 45-60 s, 1920x1080, narrated, captions, music |
 | Facebook or Instagram ad | Two concepts as images at 1080x1080, 1080x1350, 1080x1920; the stronger one as a 10-15 s video at 1080x1350 and 1080x1920; ad copy |
 | Reel, Short, TikTok | 15-30 s, 1080x1920 |
-| Something realistic, while paid tools are on hold | `plan.md`, prompts ready to run, and one drawn 1080x1350 layout draft. Open with: "This is a layout and idea draft, not the realistic ad" |
+| A realistic image | Make it with `scripts/photo.py` on the Mac (`references/free-photos.md`), then add words and logo with `render.mjs` |
+| Realistic video, or no Mac available, while paid tools are on hold | `plan.md`, prompts ready to run, and one drawn 1080x1350 layout draft. Open with: "This is a layout and idea draft, not the realistic ad" |
 | A plan or strategy only | `plan.md`: buyer, offer, arguments, idea, shot list, prompts, page and follow-up, how to judge it |
 | Poster, flyer, post | One PNG, plus the other common sizes |
 
@@ -188,4 +190,4 @@ Making an ad never includes posting it or spending money.
 
 Flat illustration, type and motion graphics are what this does well. It does
 not make photorealistic images, live-action footage or a human-sounding voice;
-those need real footage or a paid service. Say so when a request needs one.
+those need real footage, `scripts/photo.py` for still photos, or a paid service. Say so when a request needs one.
