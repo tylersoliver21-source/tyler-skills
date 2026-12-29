@@ -129,7 +129,7 @@ try {
   if (argv.includes("--transparent")) await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }, first);
   const duration = Number(await evaluate(first, "window.DURATION"));
   if (checking) {
-    if (!argv.includes("--still") && !(duration > 0)) throw new Error("Page must set window.DURATION in seconds.");
+    if (!argv.includes("--still") && !(duration > 0)) throw new Error("Page must set window.DURATION in seconds. Checking an image, not a video? Add --still 0.");
     const times = argv.includes("--still") ? [Number(opt("still"))] : Array.from({ length: Math.ceil(duration / 0.1) }, (_, i) => i * 0.1);
     const found = new Map();
     for (const t of times) for (const issue of await evaluate(first, `(${textIssues})(${t})`)) {
