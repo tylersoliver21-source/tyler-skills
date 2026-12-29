@@ -86,7 +86,7 @@ inside this repo: it is public, so brand files must not land here.
 Copy `<S>/assets/film.js` next to the page. The page sets `window.DURATION`
 and `window.seek(t)`, which draws the whole frame for time `t`. No timers, CSS
 animations, or `Math.random()`: frames render out of order. A page used only
-for `--still` doesn't need `DURATION`. Draw in SVG; Google Fonts load by
+for `--still` doesn't need `DURATION`, but check it with `--check --still 0`. Draw in SVG; Google Fonts load by
 `<link>`.
 
 `film.js` gives you `seg(t, start, end, "out|in|io|back|spring")` for eased
@@ -172,7 +172,9 @@ Look for each of these in the rendered frames:
 - [ ] Nothing covers the hero's face; objects rest on the ground
 - [ ] The action makes sense as a story, start to finish
 - [ ] On 1080x1920, all text, the logo and the offer line sit within x=60-1020 and
-      y=270-1250. This rule wins over other skills. Art may run past it
+      y=270-1250. This rule wins over other skills. Art may run past it, but
+      not words drawn in the art (a list, a sign, a label) or the picture's punchline:
+      Facebook's buttons cover them
 - [ ] `--check` reports nothing that stays on screen
 - [ ] Ads: scored 8 or more in `references/clicks.md`. The offer is plain words,
       with no drawn button
