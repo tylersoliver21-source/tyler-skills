@@ -64,6 +64,14 @@ sessions on the web and phone. After the merge, claude.ai picks up the
 change by itself; a session already running keeps the version it started
 with, so start a new one to use the update.
 
+Tyler has two claude.ai logins (personal and work), and each needs the
+marketplace added on its own Plugins page: adding it on one doesn't carry
+over to the other. If a session says it can't find the plugin or its
+skills, check which login it uses (the session's account email) and add
+the marketplace there, then start a new session (found 2026-12-29). An
+organization login may block adding marketplaces; then ask that org's
+admins.
+
 Don't list the plugin in a repo's `.claude/settings.json` or in
 `~/.claude/settings.json`: cloud sessions ignore repo-declared plugins
 (tested 2026-12-11), and on the Mac it would load the skills twice.
