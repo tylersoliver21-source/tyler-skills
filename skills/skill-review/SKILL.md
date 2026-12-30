@@ -40,6 +40,15 @@ look for a newer skill another session added that fits better.
 | How a codebase is built, or a rule for it | that repo's `CLAUDE.md` or docs |
 | About Tyler or how he likes to work | memory, not a skill |
 
+A lesson found while building one business's app often isn't about that
+business. If it's about the platform or the craft (how a Power Apps code
+app, a flow, a connector or a UI layout behaves, or one of Tyler's UI
+rules), it goes in this plugin's skill for it (`power-apps-code-app-design`,
+`-connectors`, `-deploy`), with business names taken out; the repo skill
+keeps only what's about that business (its brand, its apps, its data) and
+points to the plugin skill. Tyler asked for this on 2026-12-29: lessons
+that apply to code apps belong in this plugin.
+
 Update an existing skill before creating one. Create a skill only for a
 workflow with its own trigger ("deploy X", "set up Y").
 
