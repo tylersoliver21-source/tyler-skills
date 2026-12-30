@@ -18,6 +18,10 @@ account loads it: the desktop app on the Mac and cloud sessions (web and
 phone). Repo `.claude/settings.json` entries are not used; cloud sessions
 ignore them.
 
+Add the marketplace on **each** claude.ai login (personal and work): it
+doesn't carry over from one login to the other. A session that can't see
+the plugin is usually on a login that never had it added.
+
 ## Changing a skill
 Edit it on a branch, open a PR and merge it. claude.ai syncs the change;
 new sessions get it. This repo is public: no secrets or business data.
